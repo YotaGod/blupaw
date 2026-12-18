@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Board — TaskBoard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="tasks">
+  <header class="topbar">
+    <a href="/index.html" class="brand">TaskBoard</a>
+    <nav aria-label="Primary" class="nav-actions">
+      <span data-testid="current-user" class="user-badge"></span>
+      <button type="button" id="logout-btn" class="btn-secondary">Sign out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="tasks-heading">
+      <h1 id="tasks-heading">Task Board</h1>
+
+      <div id="task-error" class="alert" role="alert" hidden></div>
+
+      <form id="task-form" class="inline-form" novalidate>
+        <div class="field">
+          <label for="task-title">Task title</label>
+          <input id="task-title" name="title" type="text" placeholder="e.g. Verify login selectors" />
+        </div>
+        <button type="submit" class="btn-primary">Add task</button>
+      </form>
+
+      <p id="empty-state" class="empty-state">No tasks yet.</p>
+      <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
