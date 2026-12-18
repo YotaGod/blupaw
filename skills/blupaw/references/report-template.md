@@ -1,11 +1,18 @@
 # Automated Test Report Template
 
-Use this template in **Step 4 (Execution & Honest Reporting)** to write `.blupaw/reports/latest-report.md` (and optionally `.blupaw/reports/YYYY-MM-DD_HH-mm-report.md`).
+Use this template in **Step 4 (Execution & Honest Reporting)** to write `.blupaw/reports/run test (X).md`.
+
+### Sequential Numbering Rule (`X`)
+Before writing the report, inspect `.blupaw/reports/`:
+1. List all existing files matching `run test (N).md`.
+2. Take the highest integer `N` and set `X = N + 1`.
+3. If `.blupaw/reports/` does not exist or contains no matching files yet, start at `X = 1` (`run test (1).md`).
+
 Always store failure screenshots, traces, or debug dumps inside `.blupaw/artifacts/` and ensure `.blupaw/` is listed in the target project's `.gitignore`.
 
 ---
 
-## Markdown Report Structure (`.blupaw/reports/latest-report.md`)
+## Markdown Report Structure (`.blupaw/reports/run test (X).md`)
 
 ```markdown
 # blupaw Test Execution Report

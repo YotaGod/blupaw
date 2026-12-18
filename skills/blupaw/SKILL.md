@@ -63,12 +63,13 @@ Run the generated tests with the appropriate platform engine, persist evidence l
 2. **Enforce `.gitignore` Safety (Before or During Artifact Generation):**
    - Inspect `.gitignore` in the target project root.
    - If `.blupaw/` is not already listed, **safely append** `.blupaw/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces are never accidentally pushed to GitHub.
-3. **Write Automated Markdown Test Report:**
-   - Read `references/report-template.md` and save the run summary (including the **Coverage Summary** `%` for routes, forms, and interactive controls against the Inventory Matrix) to `.blupaw/reports/latest-report.md` (and optionally a timestamped archive `.blupaw/reports/YYYY-MM-DD_HH-mm-report.md`).
+3. **Write Automated Markdown Test Report (`run test (X).md`):**
+   - Inspect `.blupaw/reports/` first to determine the next sequential run number `X`: find the highest `N` among existing `run test (N).md` files and use `X = N + 1` (or start at `1` if the folder is missing or empty).
+   - Read `references/report-template.md` and save the run summary (including the **Coverage Summary** `%` for routes, forms, and interactive controls against the Inventory Matrix) to `.blupaw/reports/run test (X).md`.
    - Store any failure screenshots, Playwright `trace.zip`, Maestro debug output, or `adb` UI dumps/captures under `.blupaw/artifacts/`.
 4. **Honest Reporting Rule (Non-Negotiable):**
    - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.
-   - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, record `Blocked` in `.blupaw/reports/latest-report.md` with the exact error and **NEVER claim tests passed**.
+   - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, record `Blocked` in `.blupaw/reports/run test (X).md` with the exact error and **NEVER claim tests passed**.
 
 ## Strict Rules & Prohibitions
 
