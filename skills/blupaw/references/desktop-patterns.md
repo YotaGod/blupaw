@@ -1,6 +1,6 @@
-# Desktop Testing Patterns (Electron & Tauri)
+# Desktop Testing Patterns (Electron, Tauri, Python Qt & Native Desktop)
 
-Load this reference **only** when testing Desktop applications built with **Electron** or **Tauri (WebView2 / WKWebView / WebKitGTK)**.
+Load this reference **only** when testing Desktop applications built with **Electron**, **Tauri**, **Python Qt (`PySide6` / `PyQt6`)**, or **Native Desktop (Tkinter / Win32 via `pywinauto`)**.
 
 ---
 
@@ -112,8 +112,116 @@ When `WKWebView` / `WebKitGTK` lacks CDP support or Rust compilation is unavaila
 
 ---
 
-## 3. Desktop Anti-Flaky & Process Hygiene Rules
+## 3. Python Qt (PySide6 / PyQt6) via `pytest-qt` (`qtbot`)
 
-- Always ensure `electronApp.close()` or spawned Tauri processes terminate inside `afterEach` / `finally` so orphan processes do not lock binaries or ports.
-- **NEVER** use `waitForTimeout`; use `firstWindow()`, `waitForLoadState('domcontentloaded')`, and `await expect(locator).toBeVisible()`.
-- For Electron builds that require a compile step (`npm run build`), verify the compiled `main` file exists before launching `npx playwright test`; if build or GUI display (`DISPLAY` / headless environment) is missing, report the exact failure honestly.
+Use **`pytest-qt`** (`qtbot` fixture) for unit-to-E2E GUI testing of `PySide6` or `PyQt6` widgets, dialogs, and `QMainWindow` flows without OS window-focus flakiness.
+
+### A. Widget Registration & Verified Lookup (`objectName` / Actual Text)
+Always register top-level widgets with `qtbot.addWidget(window)` so `pytest-qt` closes and cleans them up after each test:
+
+```python
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton
+from app.main_window import LoginWindow  # Verified entry class
+
+
+def test_login_success_emits_signal_and_updates_status(qtbot):
+    window = LoginWindow()
+    qtbot.addWidget(window)
+    window.show()
+
+    # Locate widgets strictly by verified objectName from source
+    email_input = window.findChild(QLineEdit, "email_input")
+    password_input = window.findChild(QLineEdit, "password_input")
+    submit_btn = window.findChild(QPushButton, "sign_in_button")
+    status_label = window.findChild(QLabel, "status_label")
+
+    assert email_input is not None
+    assert password_input is not None
+    assert submit_btn is not None and submit_btn.text() == "Sign in"
+
+    qtbot.keyClicks(email_input, "demo@blupaw.dev")
+    qtbot.keyClicks(password_input, "blupaw-123")
+
+    with qtbot.waitSignal(window.authenticated, timeout=2000) as blocker:
+        qtbot.mouseClick(submit_btn, Qt.MouseButton.LeftButton)
+
+    assert blocker.args == ["demo@blupaw.dev"]
+    assert status_label.text() == "Signed in"
+```
+
+### B. Negative Flow & Signal Assertion (`pytest-qt`)
+```python
+def test_empty_credentials_shows_validation_error(qtbot):
+    window = LoginWindow()
+    qtbot.addWidget(window)
+    window.show()
+
+    submit_btn = window.findChild(QPushButton, "sign_in_button")
+    error_label = window.findChild(QLabel, "error_label")
+
+    with qtbot.assertNotEmitted(window.authenticated):
+        qtbot.mouseClick(submit_btn, Qt.MouseButton.LeftButton)
+
+    qtbot.waitUntil(lambda: error_label.isVisible(), timeout=2000)
+    assert error_label.text() == "Email and password are required."
+```
+
+*(For `PyQt6`, replace `PySide6` imports with `PyQt6` and ensure `PYTEST_QT_API=pyqt6` or `pytest.ini` `qt_api = pyqt6` matches the project dependency.)*
+
+### C. Running `pytest-qt`
+```bash
+# Standard run
+pytest -q
+
+# Headless Linux CI (when no X11/Wayland display server is available)
+QT_QPA_PLATFORM=offscreen pytest -q
+```
+
+---
+
+## 4. General Native Desktop (Fallback) via `pywinauto`
+
+When testing **Tkinter**, **CustomTkinter**, **Win32/WPF**, or packaged Windows executables where Playwright and `pytest-qt` do not apply, use **`pywinauto`** with the Windows UI Automation (`uia`) backend.
+
+### A. Launch, Verified Control Lookup & Cleanup
+Verify window titles, `auto_id`, or button text directly from the Python/UI source before writing selectors:
+
+```python
+import pytest
+from pywinauto.application import Application
+
+
+def test_tkinter_login_positive_and_negative():
+    app = Application(backend="uia").start("python app.py")
+    try:
+        win = app.window(title="TaskBoard")
+        win.wait("visible", timeout=5)
+
+        # Negative path: submit empty form
+        win.child_window(title="Sign in", control_type="Button").invoke()
+        error_text = win.child_window(title="Email and password are required.", control_type="Text")
+        error_text.wait("visible", timeout=3)
+
+        # Positive path: type credentials and submit
+        email_box = win.child_window(auto_id="email_input", control_type="Edit")
+        email_box.set_edit_text("demo@blupaw.dev")
+        win.child_window(title="Sign in", control_type="Button").invoke()
+
+        win.child_window(title="Task Board", control_type="Text").wait("visible", timeout=5)
+    finally:
+        app.kill()
+```
+
+### B. `pywinauto` Honest Reporting Constraints
+- `pywinauto` requires **Windows** with an active interactive desktop session (it cannot drive UIA controls on Linux/macOS or locked/headless Windows sessions).
+- If running outside Windows or in a non-interactive session, report that `pywinauto` execution is blocked by OS/session constraints and never report tests as passing.
+
+---
+
+## 5. Desktop Anti-Flaky & Process Hygiene Rules
+
+- Always ensure `electronApp.close()`, `qtbot.addWidget(...)`, `app.kill()` (`pywinauto`), or spawned Tauri processes terminate inside `afterEach` / `finally` so orphan processes do not lock binaries or ports.
+- **NEVER** use `waitForTimeout` or `time.sleep(...)`; use `firstWindow()`, `waitForLoadState('domcontentloaded')`, `await expect(locator).toBeVisible()`, `qtbot.waitSignal(...)` / `qtbot.waitUntil(...)`, or `win.wait("visible")`.
+- For Electron builds that require a compile step (`npm run build`), verify the compiled `main` file exists before launching `npx playwright test`; if build, `pytest-qt`, `pywinauto`, or GUI display (`DISPLAY` / interactive Windows session) is missing, report the exact failure honestly.

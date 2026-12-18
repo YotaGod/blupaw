@@ -1,6 +1,6 @@
 ---
 name: blupaw
-description: Generates and runs evidence-based end-to-end UI tests for Web, Desktop (Electron/Tauri), and Mobile (Android/iOS) from actual routes, screens, and components. Use when testing UIs, verifying user journeys, or catching regressions after feature changes.
+description: Generates and runs evidence-based end-to-end UI tests for Web, Desktop (Electron/Tauri/PySide6/PyQt6/Native), and Mobile (Android/iOS) from actual routes, screens, and components. Use when testing UIs, verifying user journeys, or catching regressions after feature changes.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -9,7 +9,7 @@ metadata:
 
 # blupaw — Multi-Platform Evidence-Based UI Testing Skill
 
-`blupaw` generates and executes deterministic end-to-end (E2E) UI tests for **Web**, **Desktop (Electron / Tauri)**, and **Mobile (Android / iOS / React Native / Flutter)** grounded strictly in verified source code—never guessed routes, invented selectors, or fabricated passes.
+`blupaw` generates and executes deterministic end-to-end (E2E) UI tests for **Web**, **Desktop (Electron / Tauri / PySide6 / PyQt6 / Native Desktop)**, and **Mobile (Android / iOS / React Native / Flutter)** grounded strictly in verified source code—never guessed routes, invented selectors, or fabricated passes.
 
 ## Mandatory Lifecycle (Lazy Reference)
 
@@ -20,14 +20,14 @@ Identify the target platform and real UI surface area before reading test refere
 1. Check `.agents/codebase-map.md` first (if `bluarc` is available) to obtain mapped routes, screens, entry points, and launch scripts.
 2. If `.agents/codebase-map.md` is absent, inspect project manifests (`package.json`, `src-tauri/tauri.conf.json`, `pubspec.yaml`, `android/`, `ios/`, or `*.html`) and scan routes/screens efficiently:
    - **Web / Mobile Web:** Next.js, React Router, Vue/Nuxt, SvelteKit, or static HTML/JS.
-   - **Desktop:** Electron (`electron` dependency + main/preload entry) or Tauri (`src-tauri/tauri.conf.json` + WebView frontend).
+   - **Desktop:** Electron (`electron` dependency + main/preload entry), Tauri (`src-tauri/tauri.conf.json` + WebView frontend), **PySide6 / PyQt6 (`pytest-qt`)** (`pyproject.toml`/`requirements.txt` + `QMainWindow`/`QWidget`), or **Native Desktop (`pywinauto`)** (Tkinter / Win32 / WPF).
    - **Mobile:** React Native / Expo (`react-native` / `expo`), Flutter (`pubspec.yaml` + `lib/`), Native Android (`AndroidManifest.xml`, XML/Compose), or Native iOS (`*.xcodeproj`, SwiftUI/UIKit).
-3. Check for existing E2E configuration (`playwright.config.*`, `.maestro/`, `wdio.conf.*`) to follow existing repo conventions.
+3. Check for existing E2E configuration (`playwright.config.*`, `pytest.ini`/`pyproject.toml`, `.maestro/`, `wdio.conf.*`) to follow existing repo conventions.
 
 ### Step 2 — Load ONLY Relevant Platform Reference
 Read `references/discovery-rules.md` and **ONLY ONE** platform pattern file matching the active target (do **not** load unrelated platform references):
 - **Web / Mobile Web** -> read `references/web-patterns.md` (Playwright)
-- **Desktop (Electron / Tauri)** -> read `references/desktop-patterns.md` (Playwright `_electron.launch()` / CDP WebView2)
+- **Desktop (Electron / Tauri / PySide6 / PyQt6 (`pytest-qt`) / Native Desktop (`pywinauto`))** -> read `references/desktop-patterns.md`
 - **Mobile (Android / iOS / React Native / Flutter)** -> read `references/mobile-patterns.md` (Maestro YAML default + Appium / `adb` fallback)
 
 *(In a multi-app monorepo, load only the reference for the specific surface requested.)*
@@ -36,6 +36,7 @@ Read `references/discovery-rules.md` and **ONLY ONE** platform pattern file matc
 Inspect every target page, screen, component, and handler involved in the user journey before writing assertions:
 1. Record **only verified** selectors/identifiers directly from source files:
    - **Web / Electron / Tauri DOM:** `getByRole`, `getByLabel`, `getByTestId`, or exact visible text (`Role > Label > TestId > Text > CSS`).
+   - **Desktop Python Qt / Native:** `objectName` (`findChild`), `auto_id` (`pywinauto`), or exact widget text.
    - **Mobile:** `testID` / `accessibilityLabel` (React Native), `Semantics` / `Key` (Flutter), `resource-id` / `contentDescription` (Android), `accessibilityIdentifier` (iOS), or exact visible text.
 2. **FORBIDDEN to invent selectors.** If a target control has no stable accessible name or test ID, read the exact label/role/text it renders—never guess a `data-testid` or `resource-id` that does not exist in source.
 3. Generate **both positive and negative scenarios** for every critical journey:
@@ -46,7 +47,7 @@ Inspect every target page, screen, component, and handler involved in the user j
 ### Step 4 — Execution & Honest Reporting
 Run the generated tests with the appropriate platform engine and report only verified outcomes:
 - **Web:** `npx playwright test` (inspect `test-results/**/trace.zip` and screenshots on failure).
-- **Desktop:** `npx playwright test` using Electron/CDP launch hooks; ensure spawned app processes always terminate cleanly.
+- **Desktop:** `npx playwright test` (Electron/CDP), `pytest -q` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
 - **Mobile:** `maestro test .maestro/` (or Appium / `adb` fallback when Maestro is unavailable).
 - **Honest Reporting Rule (Non-Negotiable):**
   - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.

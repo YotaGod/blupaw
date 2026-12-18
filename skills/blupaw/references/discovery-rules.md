@@ -16,6 +16,8 @@ Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Ev
 | **Web / Mobile Web** | `next.config.*`, `vite.config.*`, `nuxt.config.*`, `svelte.config.*`, `*.html` | Playwright (`web-patterns.md`) |
 | **Desktop — Electron** | `package.json` has `electron` (or `electron-builder` / `electron-forge`), `BrowserWindow` / `app.whenReady()` | Playwright `_electron.launch()` (`desktop-patterns.md`) |
 | **Desktop — Tauri** | `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` | Playwright CDP / WebView2 (`desktop-patterns.md`) |
+| **Desktop — Python Qt** | `pyproject.toml` / `requirements.txt` has `PySide6` or `PyQt6`, `QMainWindow` / `QDialog` / `.ui` files | `pytest-qt` (`qtbot`) (`desktop-patterns.md`) |
+| **Desktop — Native / Tkinter** | `tkinter` / `customtkinter` imports or native Windows GUI app without Qt/WebView | `pywinauto` UIA (`desktop-patterns.md`) |
 | **Mobile — React Native / Expo** | `package.json` has `react-native` or `expo`; `app.json` / `app.config.*` | Maestro YAML / Appium (`mobile-patterns.md`) |
 | **Mobile — Flutter** | `pubspec.yaml` + `lib/main.dart` | Maestro YAML / `adb` (`mobile-patterns.md`) |
 | **Mobile — Native Android** | `android/app/build.gradle*` or `AndroidManifest.xml` | Maestro YAML / `adb` / Appium (`mobile-patterns.md`) |
@@ -35,6 +37,8 @@ Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Ev
 ### Desktop Entry Discovery
 - **Electron:** Read `package.json` `"main"` field (e.g. `dist/main.js` or `electron/main.ts`), locate `new BrowserWindow(...)`, `win.loadURL(...)` / `win.loadFile(...)`, and `preload` script (`contextBridge.exposeInMainWorld`).
 - **Tauri:** Read `src-tauri/tauri.conf.json` (`build.devUrl`, `build.frontendDist`, `app.windows`), then inspect the frontend directory (`src/` or `dist/`).
+- **Python Qt (PySide6 / PyQt6):** Locate `QApplication` entry (`main.py`, `app.py`), window/dialog classes (`QMainWindow`, `QDialog`, `QWidget`, `QStackedWidget`), and `.ui` XML files. Record `QPushButton`, `QLineEdit`, `QLabel`, `setObjectName("...")`, `Signal(...)` / `pyqtSignal(...)`, and exact widget text.
+- **Tkinter / Native Windows:** Locate `tk.Tk()` / `ctk.CTk()` window titles, `tk.Button` / `ttk.Entry` / `ttk.Label` `text=` or `textvariable=` bindings, and any Windows UIA `auto_id` / control types.
 
 ### Mobile Screen & Navigation Discovery
 - **Expo Router / React Native:** `app/**/*.{tsx,ts}` or `src/screens/**` + `createNativeStackNavigator` / `Tab.Navigator`. Check `app.json` -> `expo.ios.bundleIdentifier` and `expo.android.package` for `appId`.
@@ -59,7 +63,16 @@ Select locators in strict priority order (**Role > Label > TestId > Text > CSS**
 
 Forbidden: invented selectors, `nth-child` chains, generated utility/hash classes (`.css-1x9abc`).
 
-### B. Mobile Native & Cross-Platform (Maestro / Appium)
+### B. Python Qt (`PySide6` / `PyQt6`) & Native Windows (`pywinauto`)
+Select identifiers strictly from verified Python / `.ui` source (**`objectName` / `auto_id` > Verified Widget Attribute / Exact Text > Avoid Coordinates**):
+
+| Priority | Source Pattern (`PySide6` / `PyQt6` / `Tkinter`) | Test Lookup Pattern |
+|---|---|---|
+| **1 (Best)** | `btn.setObjectName("sign_in_button")` or `<widget class="QPushButton" name="sign_in_button">` | `window.findChild(QPushButton, "sign_in_button")` (`pytest-qt`)<br>`win.child_window(auto_id="sign_in_button", control_type="Button")` (`pywinauto`) |
+| **2** | Explicit widget attribute on class (`self.email_input = QLineEdit()`) | `window.email_input` (`pytest-qt`) |
+| **3** | Exact visible text (`QPushButton("Sign in")`, `tk.Button(text="Sign in")`) | `next(b for b in window.findChildren(QPushButton) if b.text() == "Sign in")`<br>`win.child_window(title="Sign in", control_type="Button")` (`pywinauto`) |
+
+### C. Mobile Native & Cross-Platform (Maestro / Appium)
 Select identifiers in strict priority order (**Accessibility ID > Resource ID > Visible Text > Avoid Coordinates**):
 
 | Priority | Platform Attribute in Source | Maestro Selector | Appium Selector |
@@ -74,5 +87,5 @@ Select identifiers in strict priority order (**Accessibility ID > Resource ID > 
 ## 4. Source Verification Checklist (Before Generating Tests)
 - [ ] Platform, entry point, and `appId` / `baseURL` verified from manifests.
 - [ ] Exact route URLs or screen names verified in router/manifest.
-- [ ] Every locator (`role`, `label`, `data-testid`, `testID`, `resource-id`, `accessibilityIdentifier`, or text) observed directly in source files.
+- [ ] Every locator (`role`, `label`, `data-testid`, `objectName`, `auto_id`, `testID`, `resource-id`, `accessibilityIdentifier`, or text) observed directly in source files.
 - [ ] Both positive success outcomes and negative error states (exact alert/error strings) verified in source.
