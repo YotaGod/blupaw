@@ -1,71 +1,78 @@
-# Discovery Rules & Selector Verification
+# Multi-Platform Discovery & Selector Verification Rules
 
-Use this guide during **Step 1 (Context & Route Discovery)** and **Step 2 (Selector & Flow Verification)** of the `blupaw` lifecycle.
+Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Evidence-Based Test Generation)**.
 
 ---
 
 ## 1. Context Discovery Priority
 
-Always follow this order to avoid redundant file scanning:
+1. **Check `.agents/codebase-map.md` first** (when `bluarc` is present):
+   - Extract mapped routes, screens, entry points, IPC channels, and dev/build commands.
+   - Read only the specific component/screen files needed for the requested user journeys.
+2. **Detect platform from root manifests** (never scan `node_modules/`, `.next/`, `dist/`, `build/`, `target/`, `.gradle/`, `Pods/`):
 
-1. **Read `.agents/codebase-map.md` first** (if present from `bluarc` or architectural mapping):
-   - Extract route tables, page components, layout wrappers, API endpoints, and dev/start scripts.
-   - Only read the specific page/component files needed for the requested test scope.
-2. **Inspect `package.json` and existing test config:**
-   - Check `scripts` (`dev`, `start`, `preview`, `test:e2e`) to determine how the server starts and which port it listens on.
-   - Check for existing `playwright.config.ts` / `playwright.config.js`, `next.config.*`, `vite.config.*`, `nuxt.config.*`.
-3. **Scan routes/pages by framework** (when `.agents/codebase-map.md` is absent):
-   - Use targeted file search (`find` / `rg` / `Get-ChildItem`) inside `app/`, `src/`, `pages/`, or `public/`—never read `node_modules/`, `.next/`, `dist/`, or `build/`.
-
----
-
-## 2. Framework Route Discovery Map
-
-| Framework | Where Routes Live | Route Resolution Rules |
+| Platform | Detection Signals | Primary Test Engine |
 |---|---|---|
-| **Next.js (App Router)** | `app/**/page.{tsx,jsx,ts,js}` or `src/app/**/page.{tsx,jsx,ts,js}` | Folder path = URL path. `(group)` folders are omitted from URL; `[id]` is a dynamic segment; `layout.*` holds shared nav/links. |
-| **Next.js (Pages Router)** | `pages/**/*.{tsx,jsx,ts,js}` or `src/pages/**/*.{tsx,jsx,ts,js}` | File path = URL path (`index.tsx` -> `/`, `login.tsx` -> `/login`). Ignore `pages/_app.*`, `pages/_document.*`, `pages/api/**`. |
-| **React Router (v6/v7)** | `src/App.*`, `src/routes/**`, `src/router.*` | Search for `createBrowserRouter`, `<Routes>`, `<Route path="...">`, and `Link to="..."` / `navigate("...")`. |
-| **Vue / Nuxt** | Vue: `src/router/index.{ts,js}`, `src/views/**/*.vue`<br>Nuxt: `pages/**/*.vue` | Inspect `routes: [{ path, component }]` in Vue Router; file-system routing in Nuxt `pages/`. |
-| **Static HTML / Vanilla JS** | `*.html`, `public/**/*.html`, `src/**/*.html` | Entry is `index.html`. Check `<a href="...">`, `<form action="...">`, `window.location.href = ...`, and hash routes (`#/...`). |
-
-### What to Record Per Discovered Route
-- **URL path** (e.g. `/`, `/login`, `/tasks`)
-- **Source file(s)** (page file + imported form/nav/modal components)
-- **Auth/precondition requirement** (public vs. requires session/cookie/`localStorage` token)
-- **Interactive elements & state transitions** (form inputs, submit buttons, validation errors, redirect targets, API calls)
+| **Web / Mobile Web** | `next.config.*`, `vite.config.*`, `nuxt.config.*`, `svelte.config.*`, `*.html` | Playwright (`web-patterns.md`) |
+| **Desktop — Electron** | `package.json` has `electron` (or `electron-builder` / `electron-forge`), `BrowserWindow` / `app.whenReady()` | Playwright `_electron.launch()` (`desktop-patterns.md`) |
+| **Desktop — Tauri** | `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` | Playwright CDP / WebView2 (`desktop-patterns.md`) |
+| **Mobile — React Native / Expo** | `package.json` has `react-native` or `expo`; `app.json` / `app.config.*` | Maestro YAML / Appium (`mobile-patterns.md`) |
+| **Mobile — Flutter** | `pubspec.yaml` + `lib/main.dart` | Maestro YAML / `adb` (`mobile-patterns.md`) |
+| **Mobile — Native Android** | `android/app/build.gradle*` or `AndroidManifest.xml` | Maestro YAML / `adb` / Appium (`mobile-patterns.md`) |
+| **Mobile — Native iOS** | `ios/*.xcodeproj`, `*.xcworkspace`, `Package.swift`, SwiftUI `App` | Maestro YAML / Appium (`mobile-patterns.md`) |
 
 ---
 
-## 3. Playwright Selector Stability Priority
+## 2. Route & Screen Discovery by Platform
 
-Choose locators strictly in this order of stability (**Role > Label > TestId > Text > CSS**):
+### Web & Renderer Frontends (Web, Electron Renderer, Tauri Frontend)
+- **Next.js App Router:** `app/**/page.{tsx,jsx,ts,js}` or `src/app/**/page.*` (`(group)` omitted from URL; `[id]` dynamic).
+- **Next.js Pages Router:** `pages/**/*.{tsx,jsx,ts,js}` excluding `_app.*`, `_document.*`, `api/**`.
+- **React Router:** Search `createBrowserRouter`, `<Routes>`, `<Route path="...">`, `Link to="..."`.
+- **Vue / Nuxt:** `src/router/index.{ts,js}` or `pages/**/*.vue`.
+- **Static HTML / Vanilla JS:** `*.html`, `<a href="...">`, `window.location.href`.
 
-| Priority | Locator | When to Use | Example |
+### Desktop Entry Discovery
+- **Electron:** Read `package.json` `"main"` field (e.g. `dist/main.js` or `electron/main.ts`), locate `new BrowserWindow(...)`, `win.loadURL(...)` / `win.loadFile(...)`, and `preload` script (`contextBridge.exposeInMainWorld`).
+- **Tauri:** Read `src-tauri/tauri.conf.json` (`build.devUrl`, `build.frontendDist`, `app.windows`), then inspect the frontend directory (`src/` or `dist/`).
+
+### Mobile Screen & Navigation Discovery
+- **Expo Router / React Native:** `app/**/*.{tsx,ts}` or `src/screens/**` + `createNativeStackNavigator` / `Tab.Navigator`. Check `app.json` -> `expo.ios.bundleIdentifier` and `expo.android.package` for `appId`.
+- **Flutter:** `lib/main.dart`, `GoRouter` / `routes:` map, `lib/screens/**` or `lib/features/**`. Check `android/app/build.gradle*` (`applicationId`) for `appId`.
+- **Native Android:** `AndroidManifest.xml` (`package` / `applicationId`), `res/navigation/*.xml` or Jetpack Compose `NavHost(startDestination = ...)`, `res/layout/*.xml`.
+- **Native iOS:** `Info.plist` (`CFBundleIdentifier`), SwiftUI `@main struct ...: App`, `NavigationStack` / `TabView`.
+
+---
+
+## 3. Selector Stability Hierarchy
+
+### A. Web & Desktop WebView (Playwright DOM)
+Select locators in strict priority order (**Role > Label > TestId > Text > CSS**):
+
+| Priority | Locator | Example |
+|---|---|---|
+| **1 (Best)** | `getByRole(...)` | `page.getByRole('button', { name: 'Sign in' })`, `page.getByRole('alert')` |
+| **2** | `getByLabel(...)` | `page.getByLabel('Email address')` |
+| **3** | `getByTestId(...)` | `page.getByTestId('delete-task')` (only if `data-testid` exists in source) |
+| **4** | `getByText(...)` | `page.getByText('No tasks yet.')` |
+| **5 (Last Resort)** | `locator(...)` CSS | `page.locator('form[data-form="login"] input[name="email"]')` |
+
+Forbidden: invented selectors, `nth-child` chains, generated utility/hash classes (`.css-1x9abc`).
+
+### B. Mobile Native & Cross-Platform (Maestro / Appium)
+Select identifiers in strict priority order (**Accessibility ID > Resource ID > Visible Text > Avoid Coordinates**):
+
+| Priority | Platform Attribute in Source | Maestro Selector | Appium Selector |
 |---|---|---|---|
-| **1 (Best)** | `page.getByRole(...)` | Buttons, links, headings, checkboxes, textboxes, alerts, dialogs, navigation landmarks | `page.getByRole('button', { name: 'Sign in' })`<br>`page.getByRole('heading', { name: 'Tasks' })`<br>`page.getByRole('alert')` |
-| **2** | `page.getByLabel(...)` | Form inputs, selects, and textareas bound via `<label for>` or `aria-label` | `page.getByLabel('Email address')`<br>`page.getByLabel('Password')` |
-| **3** | `page.getByTestId(...)` | Repeated cards, dynamic rows, icon-only buttons, or elements without unique accessible names | `page.getByTestId('task-item-1')`<br>`page.getByTestId('delete-task-btn')` |
-| **4** | `page.getByText(...)` | Non-interactive status text, empty states, or confirmation messages | `page.getByText('No tasks yet.')` |
-| **5 (Last Resort)** | `page.locator(...)` (CSS) | Only when no semantic role, label, `data-testid`, or unique text exists (prefer stable attributes like `[name="..."]`) | `page.locator('form[data-form="login"] input[name="email"]')` |
-
-### Secondary Accessible Locators
-- `page.getByPlaceholder(...)`: Acceptable if an input genuinely has a `placeholder` and no `<label>` (verify in source first).
-- `page.getByAltText(...)`: Use for meaningful `<img>` elements where `alt="..."` is verified in markup.
-
-### Selector Anti-Patterns (Forbidden)
-- **Invented selectors:** Writing `getByTestId('submit-btn')` or `getByRole('button', { name: 'Login' })` without verifying the exact `data-testid` or button text (`"Sign in"` vs `"Login"`) in the component file.
-- **Positional / structural chains:** `div > div:nth-child(3) > button`, `xpath=//div[2]/span`.
-- **Generated utility / hashed classes:** `.css-1x9abc`, `.btn_primary_8f2a`.
+| **1 (Best)** | RN `testID` / `accessibilityLabel`<br>iOS `accessibilityIdentifier`<br>Flutter `Semantics(identifier: ...)` / `ValueKey` | `id: "login-submit"` | `~login-submit` |
+| **2** | Android `android:id="@+id/btn_login"` or Compose `testTag` (`testTagsAsResourceId = true`) | `id: "btn_login"` | `id=com.example.app:id/btn_login` |
+| **3** | Visible button/label text verified in JSX/Dart/XML/Swift | `text: "Sign in"` | `android=new UiSelector().text("Sign in")` |
+| **4 (Avoid)** | Screen percentage coordinates (`point: "50%,80%"`) | Last resort only when OS dialogs/custom canvas lack any text or ID | Avoid |
 
 ---
 
-## 4. Source Verification Checklist (Before Writing Any Test)
-
-Before authoring assertions for a flow, confirm every item directly in the source files:
-- [ ] Exact route path verified in router or file system.
-- [ ] Exact `<title>`, `<h1>`/`<h2>` heading text, or landmark role verified.
-- [ ] Exact `<label>`, `aria-label`, `placeholder`, or `name` attribute for every form field verified.
-- [ ] Exact button text or `aria-label` verified.
-- [ ] Exact client-side validation messages and server error rendering (`role="alert"`, error container class/testid) verified.
-- [ ] Exact post-action outcome verified (URL redirect, DOM element added/removed, storage/cookie updated).
+## 4. Source Verification Checklist (Before Generating Tests)
+- [ ] Platform, entry point, and `appId` / `baseURL` verified from manifests.
+- [ ] Exact route URLs or screen names verified in router/manifest.
+- [ ] Every locator (`role`, `label`, `data-testid`, `testID`, `resource-id`, `accessibilityIdentifier`, or text) observed directly in source files.
+- [ ] Both positive success outcomes and negative error states (exact alert/error strings) verified in source.

@@ -1,22 +1,31 @@
-# blupaw — Blu Playwright AI Agent Skill
+# blupaw — Multi-Platform Evidence-Based UI Testing Skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**blupaw** is an open-standard AI Agent Skill for generating and running **evidence-based Playwright end-to-end (E2E) tests** derived directly from actual application routes, UI components, and user journeys.
+**blupaw** is an open-standard AI Agent Skill for generating and running **evidence-based end-to-end UI tests** across **Web**, **Desktop (Electron / Tauri)**, and **Mobile (Android / iOS / React Native / Flutter)** derived strictly from actual routes, screens, and components.
 
-> **Ringkasan (ID):** `blupaw` adalah AI Agent Skill untuk membuat dan menjalankan tes E2E Playwright berbasis bukti nyata dari route, komponen UI, dan alur pengguna di source code—tanpa mengarang selector atau mengklaim hasil tes palsu.
+> **Ringkasan (ID):** `blupaw` adalah AI Agent Skill lintas platform (**Web, Desktop Electron/Tauri, dan Mobile Android/iOS**) untuk membuat dan menjalankan tes E2E berbasis bukti nyata dari source code dengan pola hemat token (*Lazy Reference*), tanpa mengarang selector atau mengklaim hasil tes palsu.
 
 ---
 
-## Why `blupaw`?
+## Supported Platforms & Engines
 
-AI coding agents frequently generate brittle Playwright tests by guessing routes, fabricating `data-testid` attributes, inserting `waitForTimeout()` sleeps, or reporting tests as passing when the app never ran.
+| Platform | Target Frameworks | Default Test Engine | Reference Loaded |
+|---|---|---|---|
+| **Web & Mobile Web** | Next.js, React Router, Vue/Nuxt, SvelteKit, Static HTML | Playwright (`npx playwright test`) | `references/web-patterns.md` |
+| **Desktop** | Electron, Tauri (WebView2 / WKWebView / WebKitGTK) | Playwright (`_electron.launch()` / CDP) | `references/desktop-patterns.md` |
+| **Mobile** | Android, iOS, React Native / Expo, Flutter | Maestro YAML (Appium & `adb` fallback) | `references/mobile-patterns.md` |
 
-**blupaw** enforces a strict 4-step lifecycle:
-1. **Context & Route Discovery** — Reads `.agents/codebase-map.md` first (when `bluarc` is present) or scans framework route/page directories efficiently.
-2. **Selector & Flow Verification** — Inspects target components and templates before writing assertions, following `Role > Label > TestId > Text > CSS`. Never invents selectors.
-3. **Test Generation** — Produces concise `playwright.config.ts` and deterministic positive + negative E2E specs without `waitForTimeout` sleeps.
-4. **Execution & Honest Reporting** — Runs `npx playwright test`, inspects screenshots/traces on failure, and reports exact blockers honestly if the app or browser cannot start.
+---
+
+## How `blupaw` Works (Lazy Reference Lifecycle)
+
+To prevent context bloat and hallucinated tests, `blupaw` enforces 4 steps:
+
+1. **Platform & Context Discovery** — Detects the platform from manifests (`package.json`, `tauri.conf.json`, `pubspec.yaml`, `AndroidManifest.xml`, `*.xcodeproj`) and reads `.agents/codebase-map.md` first (when `bluarc` is available).
+2. **Load ONLY Relevant Platform Reference** — Reads `references/discovery-rules.md` plus **only one** matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`).
+3. **Evidence-Based Test Generation** — Inspects target pages/screens/components to verify actual locators (`getByRole`, `getByLabel`, `getByTestId`, `testID`, `Semantics`, `resource-id`, `accessibilityIdentifier`) and writes positive + negative test flows without `waitForTimeout`.
+4. **Execution & Honest Reporting** — Runs the platform test runner, inspects failure screenshots/traces, and reports exact blockers honestly if a dev server, desktop binary, or emulator is unavailable.
 
 ---
 
@@ -61,20 +70,6 @@ Or locally from a cloned repository:
 
 ---
 
-## Usage in Your AI Agent
-
-Once installed, prompt your AI agent inside any web project:
-
-> *"Use blupaw to discover the routes and create evidence-based Playwright E2E tests for the login and task flows, then run them."*
-
-The agent will:
-1. Check `.agents/codebase-map.md` (if present) or scan your framework routes (`Next.js`, `React Router`, `Vue`/`Nuxt`, or static HTML).
-2. Read the exact page/component files to verify roles, labels, test IDs, visible copy, and error states.
-3. Generate `playwright.config.ts` and `.spec.ts` files covering both happy paths and negative/error scenarios.
-4. Execute `npx playwright test` and report only real, observed results.
-
----
-
 ## Repository Structure
 
 ```text
@@ -83,7 +78,9 @@ blupaw/
 │   ├── SKILL.md
 │   └── references/
 │       ├── discovery-rules.md
-│       └── test-patterns.md
+│       ├── web-patterns.md
+│       ├── desktop-patterns.md
+│       └── mobile-patterns.md
 ├── scripts/
 │   ├── install.sh
 │   └── install.ps1
@@ -91,7 +88,8 @@ blupaw/
 │   ├── fixtures/
 │   │   └── simple-web-app/
 │   └── scenarios/
-│       └── e2e-flow.md
+│       ├── e2e-flow.md
+│       └── multi-platform-detection.md
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md

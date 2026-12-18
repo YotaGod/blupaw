@@ -43,7 +43,9 @@ try {
 $Files = @(
     "SKILL.md",
     "references/discovery-rules.md",
-    "references/test-patterns.md"
+    "references/web-patterns.md",
+    "references/desktop-patterns.md",
+    "references/mobile-patterns.md"
 )
 
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
@@ -101,9 +103,9 @@ function Add-BlupawInstructionBlock {
     $MarkerStart = "<!-- blupaw:start -->"
     $Block = @"
 <!-- blupaw:start -->
-## blupaw — Evidence-Based Playwright Testing Skill
-- Use the ``blupaw`` skill (``.codex/skills/blupaw/SKILL.md``, ``.claude/skills/blupaw/SKILL.md``, or ``.agent/skills/blupaw/SKILL.md``) when generating or running Playwright E2E tests.
-- Always verify routes and selectors from actual source files before generating tests, and never report unexecuted or failing tests as passing.
+## blupaw — Multi-Platform Evidence-Based UI Testing Skill
+- Use the ``blupaw`` skill (``.codex/skills/blupaw/SKILL.md``, ``.claude/skills/blupaw/SKILL.md``, or ``.agent/skills/blupaw/SKILL.md``) when generating or running E2E UI tests for Web (Playwright), Desktop (Electron/Tauri), or Mobile (Maestro/Appium/adb).
+- Load only ``discovery-rules.md`` plus the single matching platform reference (``web-patterns.md``, ``desktop-patterns.md``, or ``mobile-patterns.md``), verify selectors from actual source files, and never report unexecuted or failing tests as passing.
 <!-- blupaw:end -->
 "@
 

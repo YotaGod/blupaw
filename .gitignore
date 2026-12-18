@@ -8,12 +8,19 @@ desktop.ini
 .env.*
 !.env.example
 
-# Node & Playwright artifacts
+# Node, Desktop & Playwright artifacts
 node_modules/
 playwright-report/
 test-results/
 blob-report/
 playwright/.cache/
+dist/
+target/
+
+# Mobile & Maestro artifacts
+.maestro/debug/
+*.apk
+*.ipa
 
 # Caches & temporary files
 *.log

@@ -5,8 +5,11 @@ All notable changes to `blupaw` will be documented in this file.
 ## [1.0.0] - 2026-12-18
 
 ### Added
-- Core Agent Skill (`skills/blupaw/SKILL.md`) following the Agent Skills Open Standard with a mandatory 4-step evidence-based Playwright lifecycle (Context & Route Discovery, Selector & Flow Verification, Test Generation, Execution & Honest Reporting).
-- Discovery and selector reference (`skills/blupaw/references/discovery-rules.md`) covering `.agents/codebase-map.md` (`bluarc` integration), Next.js App/Pages Router, React Router, Vue/Nuxt, static HTML/JS, and Playwright locator stability priority (`Role > Label > TestId > Text > CSS`).
-- Playwright test pattern reference (`skills/blupaw/references/test-patterns.md`) covering `playwright.config.ts`, login/form/navigation positive paths, validation/auth/API/route-guard negative tests, and anti-flaky rules.
+- Core Agent Skill (`skills/blupaw/SKILL.md`) following the Agent Skills Open Standard with a token-efficient 4-step Lazy Reference lifecycle for **Web**, **Desktop (Electron / Tauri)**, and **Mobile (Android / iOS / React Native / Flutter)**.
+- Cross-platform discovery and selector verification reference (`skills/blupaw/references/discovery-rules.md`) supporting `.agents/codebase-map.md` (`bluarc` integration) and selector stability hierarchies across DOM, Electron/Tauri WebView, and Mobile accessibility/resource IDs.
+- Platform-specific test pattern references:
+  - `skills/blupaw/references/web-patterns.md` (Playwright Web & Mobile Web viewport testing, positive/negative flows, anti-flaky rules).
+  - `skills/blupaw/references/desktop-patterns.md` (Playwright `_electron.launch()` for Electron and CDP `connectOverCDP` for Tauri/WebView2).
+  - `skills/blupaw/references/mobile-patterns.md` (Maestro YAML flows as default, plus Appium/WebdriverIO and `adb` fallbacks).
 - Cross-platform installers (`scripts/install.sh` and `scripts/install.ps1`) supporting `--scope` (`project|global`), `--agent` (`all|codex|claude|antigravity`), `--dry-run`, `--upgrade`, and `--help`.
-- Self-contained web app fixture (`tests/fixtures/simple-web-app/`) and end-to-end validation scenario (`tests/scenarios/e2e-flow.md`).
+- Self-contained web app fixture (`tests/fixtures/simple-web-app/`) and validation scenarios (`tests/scenarios/e2e-flow.md` and `tests/scenarios/multi-platform-detection.md`).

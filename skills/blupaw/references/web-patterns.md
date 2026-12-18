@@ -1,0 +1,140 @@
+# Web & Mobile Web Testing Patterns (Playwright)
+
+Load this reference **only** when testing Web or Mobile Web applications.
+
+---
+
+## 1. Concise `playwright.config.ts` Template
+
+Includes desktop Chromium and optional Mobile Web viewport emulation (`Pixel 7` / `iPhone 14`):
+
+```ts
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = process.env.PORT ?? '4173';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: BASE_URL,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // Enable when verifying responsive / Mobile Web layouts:
+    // { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+  ],
+  webServer: {
+    command: 'npm run start',
+    url: BASE_URL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  },
+});
+```
+
+---
+
+## 2. Positive Flow Patterns
+
+> Replace every route, label, button name, and text below with values verified in Step 3.
+
+### A. Login & Session Redirect
+```ts
+import { test, expect } from '@playwright/test';
+
+test('signs in with valid credentials and loads dashboard', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Email address').fill('demo@example.com');
+  await page.getByLabel('Password').fill('correct-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page).toHaveURL(/\/tasks\.html$/);
+  await expect(page.getByRole('heading', { name: 'Task Board' })).toBeVisible();
+});
+```
+
+### B. Form Submission & List Mutation
+```ts
+test('creates and deletes an item', async ({ page }) => {
+  await page.goto('/tasks.html');
+
+  const input = page.getByLabel('Task title');
+  await input.fill('Verify login selectors');
+  await page.getByRole('button', { name: 'Add task' }).click();
+
+  await expect(input).toHaveValue('');
+  await expect(page.getByText('Verify login selectors')).toBeVisible();
+
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Verify login selectors' })
+    .getByTestId('delete-task')
+    .click();
+
+  await expect(page.getByText('No tasks yet.')).toBeVisible();
+});
+```
+
+### C. Navigation Flow
+```ts
+test('navigates between primary routes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page).toHaveURL(/\/settings/);
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+});
+```
+
+---
+
+## 3. Negative & Error State Patterns
+
+Every user journey MUST include negative coverage:
+
+```ts
+test('shows validation error on empty required submission', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Email and password are required.');
+});
+
+test('shows error banner on HTTP 500 API failure', async ({ page }) => {
+  await page.route('**/api/tasks', (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Server failure' }),
+    })
+  );
+
+  await page.goto('/tasks.html');
+  await expect(page.getByRole('alert')).toContainText('Unable to load tasks');
+});
+
+test('redirects unauthenticated visitor away from protected route', async ({ page }) => {
+  await page.goto('/tasks.html');
+  await expect(page).toHaveURL(/\/index\.html$/);
+});
+```
+
+---
+
+## 4. Anti-Flaky Rules
+
+- **NEVER** call `page.waitForTimeout(...)`. Use `await expect(locator).toBeVisible()`, `toHaveURL()`, or `Promise.all([page.waitForResponse(...), trigger.click()])`.
+- Always use auto-retrying web-first assertions (`await expect(...)`), never one-shot `expect(await locator.isVisible()).toBe(true)`.
+- Scope actions on repeated items with `.filter({ hasText: '...' })` rather than `.first()` / `.nth()`.
+- Run via `npx playwright test` (or `npx playwright test --trace=on` when debugging failures).
