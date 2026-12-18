@@ -13,7 +13,7 @@
 | Platform | Target Frameworks | Default Test Engine | Reference Loaded |
 |---|---|---|---|
 | **Web & Mobile Web** | Next.js, React Router, Vue/Nuxt, SvelteKit, Static HTML | Playwright (`npx playwright test`) | `references/web-patterns.md` |
-| **Desktop** | Electron, Tauri (WebView2 / WKWebView / WebKitGTK) | Playwright (`_electron.launch()` / CDP) | `references/desktop-patterns.md` |
+| **Desktop** | Electron, Tauri, PySide6 / PyQt6, Tkinter / Native Windows | Playwright (`_electron` / CDP), `pytest-qt`, `pywinauto` | `references/desktop-patterns.md` |
 | **Mobile** | Android, iOS, React Native / Expo, Flutter | Maestro YAML (Appium & `adb` fallback) | `references/mobile-patterns.md` |
 
 ---
@@ -25,7 +25,17 @@ To prevent context bloat and hallucinated tests, `blupaw` enforces 4 steps:
 1. **Platform & Context Discovery** — Detects the platform from manifests (`package.json`, `tauri.conf.json`, `pubspec.yaml`, `AndroidManifest.xml`, `*.xcodeproj`) and reads `.agents/codebase-map.md` first (when `bluarc` is available).
 2. **Load ONLY Relevant Platform Reference** — Reads `references/discovery-rules.md` plus **only one** matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`).
 3. **Evidence-Based Test Generation** — Inspects target pages/screens/components to verify actual locators (`getByRole`, `getByLabel`, `getByTestId`, `testID`, `Semantics`, `resource-id`, `accessibilityIdentifier`) and writes positive + negative test flows without `waitForTimeout`.
-4. **Execution & Honest Reporting** — Runs the platform test runner, inspects failure screenshots/traces, and reports exact blockers honestly if a dev server, desktop binary, or emulator is unavailable.
+4. **Execution & Honest Reporting** — Runs the platform test runner, saves a structured Markdown report to `.blupaw/reports/latest-report.md` (via `references/report-template.md`) and failure screenshots/traces to `.blupaw/artifacts/`, and safely ensures `.blupaw/` is added to `.gitignore` so test artifacts never leak to GitHub.
+
+---
+
+## Automated Reporting & `.gitignore` Safety
+
+After every test run, `blupaw` writes local evidence into `.blupaw/` inside the target project:
+- `.blupaw/reports/latest-report.md` (or timestamped `YYYY-MM-DD_HH-mm-report.md`) — Markdown summary with metadata, pass/fail/blocked counts, executed scenarios table, and failure recommendations.
+- `.blupaw/artifacts/` — Screenshots, Playwright traces (`trace.zip`), Maestro debug captures, or `adb` UI dumps on failure.
+
+Before or during artifact creation, `blupaw` checks the target repository's `.gitignore` and **safely appends `.blupaw/`** (without overwriting existing rules) so local reports and screenshots are never pushed to GitHub.
 
 ---
 
@@ -80,7 +90,8 @@ blupaw/
 │       ├── discovery-rules.md
 │       ├── web-patterns.md
 │       ├── desktop-patterns.md
-│       └── mobile-patterns.md
+│       ├── mobile-patterns.md
+│       └── report-template.md
 ├── scripts/
 │   ├── install.sh
 │   └── install.ps1

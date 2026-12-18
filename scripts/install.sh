@@ -107,6 +107,7 @@ FILES=(
   "references/web-patterns.md"
   "references/desktop-patterns.md"
   "references/mobile-patterns.md"
+  "references/report-template.md"
 )
 
 get_targets() {

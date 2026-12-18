@@ -45,17 +45,25 @@ Inspect every target page, screen, component, and handler involved in the user j
 4. Keep tests deterministic: avoid hard-coded sleeps (`waitForTimeout` / arbitrary delays) and isolate test state between cases.
 
 ### Step 4 — Execution & Honest Reporting
-Run the generated tests with the appropriate platform engine and report only verified outcomes:
-- **Web:** `npx playwright test` (inspect `test-results/**/trace.zip` and screenshots on failure).
-- **Desktop:** `npx playwright test` (Electron/CDP), `pytest -q` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
-- **Mobile:** `maestro test .maestro/` (or Appium / `adb` fallback when Maestro is unavailable).
-- **Honest Reporting Rule (Non-Negotiable):**
-  - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.
-  - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, report the exact blocker and command output honestly. **NEVER claim tests passed if they were not executed or failed.**
+Run the generated tests with the appropriate platform engine, persist evidence locally under `.blupaw/`, and keep Git clean:
+1. **Execute platform tests:**
+   - **Web:** `npx playwright test` (configure or copy failure screenshots/traces into `.blupaw/artifacts/`).
+   - **Desktop:** `npx playwright test` (Electron/CDP), `pytest -q` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
+   - **Mobile:** `maestro test .maestro/ --debug-output .blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
+2. **Enforce `.gitignore` Safety (Before or During Artifact Generation):**
+   - Inspect `.gitignore` in the target project root.
+   - If `.blupaw/` is not already listed, **safely append** `.blupaw/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces are never accidentally pushed to GitHub.
+3. **Write Automated Markdown Test Report:**
+   - Read `references/report-template.md` and save the run summary to `.blupaw/reports/latest-report.md` (and optionally a timestamped archive `.blupaw/reports/YYYY-MM-DD_HH-mm-report.md`).
+   - Store any failure screenshots, Playwright `trace.zip`, Maestro debug output, or `adb` UI dumps/captures under `.blupaw/artifacts/`.
+4. **Honest Reporting Rule (Non-Negotiable):**
+   - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.
+   - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, record `Blocked` in `.blupaw/reports/latest-report.md` with the exact error and **NEVER claim tests passed**.
 
 ## Strict Rules & Prohibitions
 
-- **Lazy reference discipline:** Read only `discovery-rules.md` + the single matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`).
+- **Lazy reference discipline:** Read only `discovery-rules.md` + the single matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`) during Step 2, and `report-template.md` during Step 4.
+- **Gitignore safety:** Always verify `.blupaw/` is present in the target repository's `.gitignore` (append safely without overwriting) before leaving `.blupaw/` artifacts on disk.
 - **No invented selectors:** Every locator, `testID`, `resource-id`, or accessible name MUST trace to a source file read in Step 3.
 - **No fabricated passes:** NEVER report simulated, mocked-up, or unexecuted test runs as passing.
 - **No `waitForTimeout`:** Use auto-retrying web-first assertions, Maestro `extendedWaitUntil`/`assertVisible`, or explicit navigation/network waits.

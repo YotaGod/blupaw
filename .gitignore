@@ -1,3 +1,6 @@
+# blupaw local test reports & artifacts
+.blupaw/
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -9,7 +9,9 @@ All notable changes to `blupaw` will be documented in this file.
 - Cross-platform discovery and selector verification reference (`skills/blupaw/references/discovery-rules.md`) supporting `.agents/codebase-map.md` (`bluarc` integration) and selector stability hierarchies across DOM, Electron/Tauri WebView, and Mobile accessibility/resource IDs.
 - Platform-specific test pattern references:
   - `skills/blupaw/references/web-patterns.md` (Playwright Web & Mobile Web viewport testing, positive/negative flows, anti-flaky rules).
-  - `skills/blupaw/references/desktop-patterns.md` (Playwright `_electron.launch()` for Electron and CDP `connectOverCDP` for Tauri/WebView2).
+  - `skills/blupaw/references/desktop-patterns.md` (Playwright `_electron.launch()` for Electron, CDP `connectOverCDP` for Tauri/WebView2, `pytest-qt` for PySide6/PyQt6, and `pywinauto` fallback for Native Desktop).
   - `skills/blupaw/references/mobile-patterns.md` (Maestro YAML flows as default, plus Appium/WebdriverIO and `adb` fallbacks).
+  - `skills/blupaw/references/report-template.md` (Automated Markdown test report format for `.blupaw/reports/latest-report.md`).
+- Automated `.blupaw/` reporting & `.gitignore` safety rule in Step 4: saves Markdown reports under `.blupaw/reports/`, stores screenshots/traces in `.blupaw/artifacts/`, and safely appends `.blupaw/` to the target repository's `.gitignore`.
 - Cross-platform installers (`scripts/install.sh` and `scripts/install.ps1`) supporting `--scope` (`project|global`), `--agent` (`all|codex|claude|antigravity`), `--dry-run`, `--upgrade`, and `--help`.
 - Self-contained web app fixture (`tests/fixtures/simple-web-app/`) and validation scenarios (`tests/scenarios/e2e-flow.md` and `tests/scenarios/multi-platform-detection.md`).

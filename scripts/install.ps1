@@ -45,7 +45,8 @@ $Files = @(
     "references/discovery-rules.md",
     "references/web-patterns.md",
     "references/desktop-patterns.md",
-    "references/mobile-patterns.md"
+    "references/mobile-patterns.md",
+    "references/report-template.md"
 )
 
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
