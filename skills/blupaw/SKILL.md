@@ -11,6 +11,14 @@ metadata:
 
 `blupaw` generates and executes deterministic end-to-end (E2E) UI tests for **Web**, **Desktop (Electron / Tauri / PySide6 / PyQt6 / Native Desktop)**, and **Mobile (Android / iOS / React Native / Flutter)** grounded strictly in verified source code—never guessed routes, invented selectors, or fabricated passes.
 
+## Coverage Mode: Exhaustive Coverage (Default)
+
+- **Default Mode (`full` / `exhaustive`):** Unless the user explicitly requests a quick or `smoke` run, `blupaw` MUST run in `exhaustive` mode.
+- **FORBIDDEN to stop at 3–5 sample tests:** Do not stop after testing only a happy path or a handful of smoke checks.
+- **Mandatory Inventory Matrix:** Before generating tests, enumerate every route/page/window, form, action button, link, dropdown, checkbox, modal, tab, and edge case in an **Inventory Matrix** (following `references/discovery-rules.md`).
+- **Every Inventory Item Tested:** Every row in the Inventory Matrix MUST map to test scenarios covering **positive**, **negative / validation error**, and **edge-case** behavior.
+- **Smoke Mode Exception:** Only switch to `smoke` mode (critical-path subset) when the user explicitly asks for a quick/smoke test, and record `Mode: smoke` in the final report.
+
 ## Mandatory Lifecycle (Lazy Reference)
 
 Follow these 4 steps in order. Load **only** the platform reference needed for the detected target so context stays minimal and focused.
@@ -23,6 +31,7 @@ Identify the target platform and real UI surface area before reading test refere
    - **Desktop:** Electron (`electron` dependency + main/preload entry), Tauri (`src-tauri/tauri.conf.json` + WebView frontend), **PySide6 / PyQt6 (`pytest-qt`)** (`pyproject.toml`/`requirements.txt` + `QMainWindow`/`QWidget`), or **Native Desktop (`pywinauto`)** (Tkinter / Win32 / WPF).
    - **Mobile:** React Native / Expo (`react-native` / `expo`), Flutter (`pubspec.yaml` + `lib/`), Native Android (`AndroidManifest.xml`, XML/Compose), or Native iOS (`*.xcodeproj`, SwiftUI/UIKit).
 3. Check for existing E2E configuration (`playwright.config.*`, `pytest.ini`/`pyproject.toml`, `.maestro/`, `wdio.conf.*`) to follow existing repo conventions.
+4. Build the **Inventory Matrix** of all discovered routes/screens/windows, forms, interactive controls (buttons, links, dropdowns, checkboxes, modals, tabs), and edge cases before moving to test generation.
 
 ### Step 2 — Load ONLY Relevant Platform Reference
 Read `references/discovery-rules.md` and **ONLY ONE** platform pattern file matching the active target (do **not** load unrelated platform references):
@@ -39,9 +48,10 @@ Inspect every target page, screen, component, and handler involved in the user j
    - **Desktop Python Qt / Native:** `objectName` (`findChild`), `auto_id` (`pywinauto`), or exact widget text.
    - **Mobile:** `testID` / `accessibilityLabel` (React Native), `Semantics` / `Key` (Flutter), `resource-id` / `contentDescription` (Android), `accessibilityIdentifier` (iOS), or exact visible text.
 2. **FORBIDDEN to invent selectors.** If a target control has no stable accessible name or test ID, read the exact label/role/text it renders—never guess a `data-testid` or `resource-id` that does not exist in source.
-3. Generate **both positive and negative scenarios** for every critical journey:
-   - **Positive:** Authentication, form submission, CRUD mutations, screen/route navigation.
-   - **Negative:** Validation errors on empty/invalid inputs, authentication failures, API/network errors, empty states, or auth route guards.
+3. Generate **positive, negative, and edge-case scenarios** for **every item** in the Inventory Matrix (following the Minimum Coverage Rules in `references/discovery-rules.md`):
+   - **Positive:** Full render & navigation, authentication, valid form submission, CRUD mutations, modal/tab/dropdown/checkbox state changes.
+   - **Negative & Boundaries:** Empty required fields, invalid formats, min/max character or numeric boundary inputs, authentication failures, API/network errors (`4xx`/`5xx`), and unauthenticated access (auth guard).
+   - **UI States:** Loading states, empty states, and confirmation/dismissal dialogs.
 4. Keep tests deterministic: avoid hard-coded sleeps (`waitForTimeout` / arbitrary delays) and isolate test state between cases.
 
 ### Step 4 — Execution & Honest Reporting
@@ -54,7 +64,7 @@ Run the generated tests with the appropriate platform engine, persist evidence l
    - Inspect `.gitignore` in the target project root.
    - If `.blupaw/` is not already listed, **safely append** `.blupaw/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces are never accidentally pushed to GitHub.
 3. **Write Automated Markdown Test Report:**
-   - Read `references/report-template.md` and save the run summary to `.blupaw/reports/latest-report.md` (and optionally a timestamped archive `.blupaw/reports/YYYY-MM-DD_HH-mm-report.md`).
+   - Read `references/report-template.md` and save the run summary (including the **Coverage Summary** `%` for routes, forms, and interactive controls against the Inventory Matrix) to `.blupaw/reports/latest-report.md` (and optionally a timestamped archive `.blupaw/reports/YYYY-MM-DD_HH-mm-report.md`).
    - Store any failure screenshots, Playwright `trace.zip`, Maestro debug output, or `adb` UI dumps/captures under `.blupaw/artifacts/`.
 4. **Honest Reporting Rule (Non-Negotiable):**
    - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.
@@ -64,6 +74,7 @@ Run the generated tests with the appropriate platform engine, persist evidence l
 
 - **Lazy reference discipline:** Read only `discovery-rules.md` + the single matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`) during Step 2, and `report-template.md` during Step 4.
 - **Gitignore safety:** Always verify `.blupaw/` is present in the target repository's `.gitignore` (append safely without overwriting) before leaving `.blupaw/` artifacts on disk.
+- **Exhaustive coverage by default:** Never stop at 3–5 sample tests unless `smoke` mode was explicitly requested; every Inventory Matrix item requires positive, negative, and edge-case coverage.
 - **No invented selectors:** Every locator, `testID`, `resource-id`, or accessible name MUST trace to a source file read in Step 3.
 - **No fabricated passes:** NEVER report simulated, mocked-up, or unexecuted test runs as passing.
 - **No `waitForTimeout`:** Use auto-retrying web-first assertions, Maestro `extendedWaitUntil`/`assertVisible`, or explicit navigation/network waits.

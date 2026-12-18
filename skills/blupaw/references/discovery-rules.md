@@ -89,3 +89,28 @@ Select identifiers in strict priority order (**Accessibility ID > Resource ID > 
 - [ ] Exact route URLs or screen names verified in router/manifest.
 - [ ] Every locator (`role`, `label`, `data-testid`, `objectName`, `auto_id`, `testID`, `resource-id`, `accessibilityIdentifier`, or text) observed directly in source files.
 - [ ] Both positive success outcomes and negative error states (exact alert/error strings) verified in source.
+
+---
+
+## 5. Minimum Coverage Rules & Inventory Matrix (Exhaustive Mode)
+
+In default **`exhaustive`** mode, enumerate all discovered UI surfaces in an **Inventory Matrix** before writing tests, then verify every checklist requirement below:
+
+### Inventory Matrix Format
+| Type | Name / Route / Window | Source File | Verified Controls & Validations | Planned Tests (Positive / Negative / Edge) |
+|---|---|---|---|---|
+| Route / Screen | `/tasks.html` | `tasks.html`, `app.js` | Heading, `task-title` input, `Add task` button, checkbox, `delete-task`, `Sign out` | Render, empty-state, add task, empty title error, toggle done, delete, sign-out, auth guard |
+
+### Checklist Cakupan Wajib (Minimum Coverage Rules)
+- [ ] **100% Route / Screen Coverage:** Every discovered page, route, or desktop/mobile window is tested for initial render, expected headings/content, and navigation transitions (including unknown/404 fallback where applicable).
+- [ ] **100% Interactive Controls:** Every action button, navigation link, dropdown/select, checkbox/toggle, modal/dialog (open, confirm, cancel/close), and tab switch is tested for click/interaction and resulting DOM/widget/state changes.
+- [ ] **100% Form & Validation Coverage:** Every form is tested for:
+  - Valid submission (positive path & persistence/state update)
+  - Empty required fields
+  - Invalid formats (e.g., malformed email, non-numeric input, mismatched passwords)
+  - Character and numeric boundaries (min/max length, `0` / negative / upper limits)
+- [ ] **State & Edge Cases:** Every applicable view tests:
+  - **Loading state** (spinner/disabled submit button while async action is in flight)
+  - **Empty state** (zero items / fresh session placeholder)
+  - **Error state** (HTTP `4xx`/`5xx`, offline/network failure via `page.route()` or mocked IPC/service error)
+  - **Auth guard** (unauthenticated user redirected or blocked from protected routes/screens)

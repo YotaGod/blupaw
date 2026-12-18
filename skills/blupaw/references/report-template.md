@@ -14,6 +14,7 @@ Always store failure screenshots, traces, or debug dumps inside `.blupaw/artifac
 - **Date:** YYYY-MM-DD HH:MM TZ
 - **Platform / Engine:** <Web (Playwright) | Desktop (Electron / Tauri / PySide6 pytest-qt / pywinauto) | Mobile (Maestro / Appium / adb)>
 - **Target Workspace:** `<absolute-or-relative-workspace-path>`
+- **Coverage Mode:** `<exhaustive (default) | smoke>`
 - **Command Executed:** `<exact test command run>`
 
 ## Ringkasan Hasil (Summary)
@@ -21,6 +22,14 @@ Always store failure screenshots, traces, or debug dumps inside `.blupaw/artifac
 - **Passed:** <N>
 - **Failed:** <N>
 - **Skipped / Blocked:** <N>
+
+## Coverage Summary
+| Inventory Category | Tested | Total Discovered | Coverage (%) | Notes |
+|---|---|---|---|---|
+| **Routes / Screens / Windows** | `<N>` | `<Total>` | `<XX%>` | `<e.g. All routes rendered & navigated>` |
+| **Forms & Validations** | `<N>` | `<Total>` | `<XX%>` | `<e.g. Positive, empty, format, boundary>` |
+| **Interactive Controls (Buttons, Links, Modals, Tabs, Dropdowns, Checkboxes)** | `<N>` | `<Total>` | `<XX%>` | `<e.g. All controls clicked & state verified>` |
+| **Edge Cases (Loading, Empty, Error, Auth Guard)** | `<N>` | `<Total>` | `<XX%>` | `<e.g. Covered or exact gap noted>` |
 
 ## Daftar Skenario yang Dijalankan
 
@@ -46,3 +55,4 @@ Always store failure screenshots, traces, or debug dumps inside `.blupaw/artifac
 1. **No fabricated counts:** `Total Skenario` must equal `Passed + Failed + Skipped/Blocked` from actual runner output.
 2. **Blocked vs Passed:** If the server, desktop binary, or mobile emulator failed to start, mark scenarios as `Blocked` (`Passed: 0`), include the exact command error under **Detail Kegagalan & Rekomendasi Perbaikan**, and never report them as `Passed`.
 3. **Artifact paths:** Save screenshots (`*.png`), Playwright traces (`trace.zip`), Maestro debug folders, or `adb` captures under `.blupaw/artifacts/` and link their exact relative path in the table.
+4. **Honest Coverage `%`:** Calculate `Coverage (%)` strictly from the verified Inventory Matrix (`Tested / Total Discovered * 100`). If tests were `Blocked` or only `smoke` mode was requested, report actual tested counts (`0%` if blocked before running) rather than `100%`.
