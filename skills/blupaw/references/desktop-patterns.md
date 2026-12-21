@@ -170,13 +170,13 @@ def test_empty_credentials_shows_validation_error(qtbot):
 
 *(For `PyQt6`, replace `PySide6` imports with `PyQt6` and ensure `PYTEST_QT_API=pyqt6` or `pytest.ini` `qt_api = pyqt6` matches the project dependency.)*
 
-### C. Running `pytest-qt`
+### C. Running `pytest-qt` (Live Verbose Output)
 ```bash
-# Standard run
-pytest -q
+# Standard run (verbose per-test output)
+pytest -v
 
 # Headless Linux CI (when no X11/Wayland display server is available)
-QT_QPA_PLATFORM=offscreen pytest -q
+QT_QPA_PLATFORM=offscreen pytest -v
 ```
 
 ---
@@ -224,4 +224,5 @@ def test_tkinter_login_positive_and_negative():
 
 - Always ensure `electronApp.close()`, `qtbot.addWidget(...)`, `app.kill()` (`pywinauto`), or spawned Tauri processes terminate inside `afterEach` / `finally` so orphan processes do not lock binaries or ports.
 - **NEVER** use `waitForTimeout` or `time.sleep(...)`; use `firstWindow()`, `waitForLoadState('domcontentloaded')`, `await expect(locator).toBeVisible()`, `qtbot.waitSignal(...)` / `qtbot.waitUntil(...)`, or `win.wait("visible")`.
-- For Electron builds that require a compile step (`npm run build`), verify the compiled `main` file exists before launching `npx playwright test`; if build, `pytest-qt`, `pywinauto`, or GUI display (`DISPLAY` / interactive Windows session) is missing, report the exact failure honestly.
+- For Electron/Tauri Playwright runs, always execute with `npx playwright test --reporter=list` (add `--headed` if requested by the user); for `pytest-qt` / `pywinauto`, always execute with `pytest -v`.
+- For Electron builds that require a compile step (`npm run build`), verify the compiled `main` file exists before launching `npx playwright test --reporter=list`; if build, `pytest-qt`, `pywinauto`, or GUI display (`DISPLAY` / interactive Windows session) is missing, report the exact failure honestly.

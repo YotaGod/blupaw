@@ -137,4 +137,4 @@ test('redirects unauthenticated visitor away from protected route', async ({ pag
 - **NEVER** call `page.waitForTimeout(...)`. Use `await expect(locator).toBeVisible()`, `toHaveURL()`, or `Promise.all([page.waitForResponse(...), trigger.click()])`.
 - Always use auto-retrying web-first assertions (`await expect(...)`), never one-shot `expect(await locator.isVisible()).toBe(true)`.
 - Scope actions on repeated items with `.filter({ hasText: '...' })` rather than `.first()` / `.nth()`.
-- Run via `npx playwright test` (or `npx playwright test --trace=on` when debugging failures).
+- Always run Playwright with live verbose output: `npx playwright test --reporter=list` (add `--headed` if the user asks to watch the browser, or `--trace=on` when debugging failures).

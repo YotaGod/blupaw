@@ -56,10 +56,12 @@ Inspect every target page, screen, component, and handler involved in the user j
 
 ### Step 4 — Execution & Honest Reporting
 Run the generated tests with the appropriate platform engine, persist evidence locally under `.blupaw/`, and keep Git clean:
-1. **Execute platform tests:**
-   - **Web:** `npx playwright test` (configure or copy failure screenshots/traces into `.blupaw/artifacts/`).
-   - **Desktop:** `npx playwright test` (Electron/CDP), `pytest -q` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
-   - **Mobile:** `maestro test .maestro/ --debug-output .blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
+1. **Pre-Run Summary & Live Verbose Execution:**
+   - **Before running the runner**, display a concise list of the scenarios about to be executed.
+   - **Always run in live verbose output mode** so the user can monitor progress in real time in the terminal:
+     - **Web:** `npx playwright test --reporter=list` (add `--headed` if the user explicitly asks to watch the browser live; copy failure screenshots/traces into `.blupaw/artifacts/`).
+     - **Desktop:** `npx playwright test --reporter=list` (Electron/CDP; `--headed` allowed if requested), `pytest -v` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest -v` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
+     - **Mobile:** `maestro test .maestro/ --debug-output .blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
 2. **Enforce `.gitignore` Safety (Before or During Artifact Generation):**
    - Inspect `.gitignore` in the target project root.
    - If `.blupaw/` is not already listed, **safely append** `.blupaw/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces are never accidentally pushed to GitHub.
