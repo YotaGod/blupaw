@@ -6,7 +6,7 @@ Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Ev
 
 ## 1. Context Discovery Priority
 
-1. **Check `.agents/codebase-map.md` first** (when `bluarc` is present):
+1. **Check `blu-result/bluarc/codebase-map.md` first** (falling back to `.agents/codebase-map.md` for backward compatibility) when `bluarc` is present:
    - Extract mapped routes, screens, entry points, IPC channels, and dev/build commands.
    - Read only the specific component/screen files needed for the requested user journeys.
 2. **Detect platform from root manifests** (never scan `node_modules/`, `.next/`, `dist/`, `build/`, `target/`, `.gradle/`, `Pods/`):

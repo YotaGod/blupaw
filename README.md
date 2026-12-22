@@ -22,20 +22,20 @@
 
 To prevent context bloat and hallucinated tests, `blupaw` enforces 4 steps:
 
-1. **Platform & Context Discovery** — Detects the platform from manifests (`package.json`, `tauri.conf.json`, `pubspec.yaml`, `AndroidManifest.xml`, `*.xcodeproj`) and reads `.agents/codebase-map.md` first (when `bluarc` is available).
+1. **Platform & Context Discovery** — Detects the platform from manifests (`package.json`, `tauri.conf.json`, `pubspec.yaml`, `AndroidManifest.xml`, `*.xcodeproj`) and reads `blu-result/bluarc/codebase-map.md` first (falling back to `.agents/codebase-map.md` when `bluarc` is available).
 2. **Load ONLY Relevant Platform Reference** — Reads `references/discovery-rules.md` plus **only one** matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`).
 3. **Evidence-Based Test Generation** — Inspects target pages/screens/components to verify actual locators (`getByRole`, `getByLabel`, `getByTestId`, `testID`, `Semantics`, `resource-id`, `accessibilityIdentifier`) and writes positive + negative test flows without `waitForTimeout`.
-4. **Execution & Honest Reporting** — Runs the platform test runner, saves a sequentially numbered Markdown report to `.blupaw/reports/run test (X).md` (via `references/report-template.md`) and failure screenshots/traces to `.blupaw/artifacts/`, and safely ensures `.blupaw/` is added to `.gitignore` so test artifacts never leak to GitHub.
+4. **Execution & Honest Reporting** — Runs the platform test runner, ensures `blu-result/` exists in the target project root, saves a sequentially numbered Markdown report to `blu-result/blupaw/reports/run test (X).md` (via `references/report-template.md`) and failure screenshots/traces to `blu-result/blupaw/artifacts/`, and safely ensures `blu-result/` is added to `.gitignore` so test artifacts never leak to GitHub.
 
 ---
 
 ## Automated Reporting & `.gitignore` Safety
 
-After every test run, `blupaw` inspects `.blupaw/reports/`, finds the highest existing `run test (N).md`, and writes the next sequential report (`N + 1`, starting at `1` when empty) into `.blupaw/`:
-- `.blupaw/reports/run test (X).md` — Markdown summary with metadata, pass/fail/blocked counts, Coverage Summary `%`, executed scenarios table, and failure recommendations.
-- `.blupaw/artifacts/` — Screenshots, Playwright traces (`trace.zip`), Maestro debug captures, or `adb` UI dumps on failure.
+After every test run, `blupaw` ensures `blu-result/` exists, inspects `blu-result/blupaw/reports/`, finds the highest existing `run test (N).md`, and writes the next sequential report (`N + 1`, starting at `1` when empty) into `blu-result/blupaw/`:
+- `blu-result/blupaw/reports/run test (X).md` — Markdown summary with metadata, pass/fail/blocked counts, Coverage Summary `%`, executed scenarios table, and failure recommendations.
+- `blu-result/blupaw/artifacts/` — Screenshots, Playwright traces (`trace.zip`), Maestro debug captures, or `adb` UI dumps on failure.
 
-Before or during artifact creation, `blupaw` checks the target repository's `.gitignore` and **safely appends `.blupaw/`** (without overwriting existing rules) so local reports and screenshots are never pushed to GitHub.
+Before or during artifact creation, `blupaw` checks the target repository's `.gitignore` and **safely appends `blu-result/`** (without overwriting existing rules) so local reports and screenshots are never pushed to GitHub.
 
 ---
 

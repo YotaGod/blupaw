@@ -11,7 +11,7 @@ Verify that an AI agent executing `blupaw` follows all 4 mandatory lifecycle ste
 ---
 
 ## Step 1 & 2 — Context Discovery & Lazy Reference (Expected Agent Behavior)
-1. Agent checks `.agents/codebase-map.md`. Since it is absent in the fixture, the agent detects a static HTML/JS **Web** project and loads **only** `references/discovery-rules.md` + `references/web-patterns.md` (skipping desktop/mobile references).
+1. Agent checks `blu-result/bluarc/codebase-map.md` (and legacy `.agents/codebase-map.md`). Since both are absent in the fixture, the agent detects a static HTML/JS **Web** project and loads **only** `references/discovery-rules.md` + `references/web-patterns.md` (skipping desktop/mobile references).
 2. Agent reads `package.json` (`"start": "node server.js"`, `"test:e2e": "playwright test"`) and `server.js` (default host `127.0.0.1`, port `4173`, `/` maps to `index.html`).
 3. Agent discovers two HTML routes:
    - `/` (or `/index.html`) -> Login page (`data-page="login"`)

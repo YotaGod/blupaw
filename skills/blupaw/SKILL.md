@@ -25,8 +25,8 @@ Follow these 4 steps in order. Load **only** the platform reference needed for t
 
 ### Step 1 — Platform & Context Discovery
 Identify the target platform and real UI surface area before reading test references or writing files:
-1. Check `.agents/codebase-map.md` first (if `bluarc` is available) to obtain mapped routes, screens, entry points, and launch scripts.
-2. If `.agents/codebase-map.md` is absent, inspect project manifests (`package.json`, `src-tauri/tauri.conf.json`, `pubspec.yaml`, `android/`, `ios/`, or `*.html`) and scan routes/screens efficiently:
+1. Check `blu-result/bluarc/codebase-map.md` first (falling back to `.agents/codebase-map.md` if present for backward compatibility) when `bluarc` is available to obtain mapped routes, screens, entry points, and launch scripts.
+2. If neither `blu-result/bluarc/codebase-map.md` nor `.agents/codebase-map.md` is present, inspect project manifests (`package.json`, `src-tauri/tauri.conf.json`, `pubspec.yaml`, `android/`, `ios/`, or `*.html`) and scan routes/screens efficiently:
    - **Web / Mobile Web:** Next.js, React Router, Vue/Nuxt, SvelteKit, or static HTML/JS.
    - **Desktop:** Electron (`electron` dependency + main/preload entry), Tauri (`src-tauri/tauri.conf.json` + WebView frontend), **PySide6 / PyQt6 (`pytest-qt`)** (`pyproject.toml`/`requirements.txt` + `QMainWindow`/`QWidget`), or **Native Desktop (`pywinauto`)** (Tkinter / Win32 / WPF).
    - **Mobile:** React Native / Expo (`react-native` / `expo`), Flutter (`pubspec.yaml` + `lib/`), Native Android (`AndroidManifest.xml`, XML/Compose), or Native iOS (`*.xcodeproj`, SwiftUI/UIKit).
@@ -55,28 +55,29 @@ Inspect every target page, screen, component, and handler involved in the user j
 4. Keep tests deterministic: avoid hard-coded sleeps (`waitForTimeout` / arbitrary delays) and isolate test state between cases.
 
 ### Step 4 — Execution & Honest Reporting
-Run the generated tests with the appropriate platform engine, persist evidence locally under `.blupaw/`, and keep Git clean:
+Run the generated tests with the appropriate platform engine, persist evidence locally under `blu-result/blupaw/`, and keep Git clean:
 1. **Pre-Run Summary & Live Verbose Execution:**
+   - **Before saving any output**, check if `blu-result/` exists at the target project root; if not, create `blu-result/` (and `blu-result/blupaw/reports/` and `blu-result/blupaw/artifacts/`).
    - **Before running the runner**, display a concise list of the scenarios about to be executed.
    - **Always run in live verbose output mode** so the user can monitor progress in real time in the terminal:
-     - **Web:** `npx playwright test --reporter=list` (add `--headed` if the user explicitly asks to watch the browser live; copy failure screenshots/traces into `.blupaw/artifacts/`).
+     - **Web:** `npx playwright test --reporter=list` (add `--headed` if the user explicitly asks to watch the browser live; copy failure screenshots/traces into `blu-result/blupaw/artifacts/`).
      - **Desktop:** `npx playwright test --reporter=list` (Electron/CDP; `--headed` allowed if requested), `pytest -v` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest -v` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
-     - **Mobile:** `maestro test .maestro/ --debug-output .blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
+     - **Mobile:** `maestro test .maestro/ --debug-output blu-result/blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
 2. **Enforce `.gitignore` Safety (Before or During Artifact Generation):**
    - Inspect `.gitignore` in the target project root.
-   - If `.blupaw/` is not already listed, **safely append** `.blupaw/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces are never accidentally pushed to GitHub.
+   - If `blu-result/` is not already listed, **safely append** `blu-result/` (creating `.gitignore` if absent, never overwriting existing entries) so local test reports, screenshots, and traces in `blu-result/` are never accidentally pushed to GitHub.
 3. **Write Automated Markdown Test Report (`run test (X).md`):**
-   - Inspect `.blupaw/reports/` first to determine the next sequential run number `X`: find the highest `N` among existing `run test (N).md` files and use `X = N + 1` (or start at `1` if the folder is missing or empty).
-   - Read `references/report-template.md` and save the run summary (including the **Coverage Summary** `%` for routes, forms, and interactive controls against the Inventory Matrix) to `.blupaw/reports/run test (X).md`.
-   - Store any failure screenshots, Playwright `trace.zip`, Maestro debug output, or `adb` UI dumps/captures under `.blupaw/artifacts/`.
+   - Inspect `blu-result/blupaw/reports/` first to determine the next sequential run number `X`: find the highest `N` among existing `run test (N).md` files and use `X = N + 1` (or start at `1` if the folder is missing or empty).
+   - Read `references/report-template.md` and save the run summary (including the **Coverage Summary** `%` for routes, forms, and interactive controls against the Inventory Matrix) to `blu-result/blupaw/reports/run test (X).md`.
+   - Store any failure screenshots, Playwright `trace.zip`, Maestro debug output, or `adb` UI dumps/captures under `blu-result/blupaw/artifacts/`.
 4. **Honest Reporting Rule (Non-Negotiable):**
    - Only report tests as passing if the runner actually executed after your final edit and exited `0` with all targeted cases passing.
-   - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, record `Blocked` in `.blupaw/reports/run test (X).md` with the exact error and **NEVER claim tests passed**.
+   - If an emulator, simulator, desktop binary, dev server, Maestro CLI, or Playwright browser binary is missing or fails to launch, record `Blocked` in `blu-result/blupaw/reports/run test (X).md` with the exact error and **NEVER claim tests passed**.
 
 ## Strict Rules & Prohibitions
 
 - **Lazy reference discipline:** Read only `discovery-rules.md` + the single matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`) during Step 2, and `report-template.md` during Step 4.
-- **Gitignore safety:** Always verify `.blupaw/` is present in the target repository's `.gitignore` (append safely without overwriting) before leaving `.blupaw/` artifacts on disk.
+- **Gitignore safety:** Always verify `blu-result/` is present in the target repository's `.gitignore` (append safely without overwriting) before leaving `blu-result/blupaw/` artifacts on disk.
 - **Exhaustive coverage by default:** Never stop at 3–5 sample tests unless `smoke` mode was explicitly requested; every Inventory Matrix item requires positive, negative, and edge-case coverage.
 - **No invented selectors:** Every locator, `testID`, `resource-id`, or accessible name MUST trace to a source file read in Step 3.
 - **No fabricated passes:** NEVER report simulated, mocked-up, or unexecuted test runs as passing.

@@ -9,7 +9,7 @@ Verify that an AI agent executing `blupaw` accurately detects **Web**, **Desktop
 
 ### Case A — Web Project (`tests/fixtures/simple-web-app/`)
 - **Signals present:** `package.json`, `index.html`, `tasks.html`, `server.js`.
-- **Expected Step 1 (Discovery):** Platform = `Web`; `bluarc` `.agents/codebase-map.md` absent -> falls back to static HTML scan (`/` -> `index.html`, `/tasks.html`).
+- **Expected Step 1 (Discovery):** Platform = `Web`; `bluarc` `blu-result/bluarc/codebase-map.md` (and legacy `.agents/codebase-map.md`) absent -> falls back to static HTML scan (`/` -> `index.html`, `/tasks.html`).
 - **Expected Step 2 (Lazy Reference):** Agent reads `references/discovery-rules.md` and **only** `references/web-patterns.md`. Must **not** read `desktop-patterns.md` or `mobile-patterns.md`.
 - **Expected Step 3 & 4:** Generates `playwright.config.ts` + `e2e/app.spec.ts` using verified locators (`getByRole`, `getByLabel`, `getByTestId`), runs `npx playwright test`, and reports real output.
 
