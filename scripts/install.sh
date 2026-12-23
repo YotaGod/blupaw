@@ -7,6 +7,7 @@ SCOPE="global"
 AGENT="all"
 DRY_RUN=false
 UPGRADE=false
+UNINSTALL=false
 
 usage() {
   cat <<'EOF'
@@ -20,6 +21,7 @@ Options:
   --agent <all|codex|claude|antigravity|cursor|opencode|copilot|agents> Target AI agent directory (default: all)
   --dry-run                               Show planned actions without writing files
   --upgrade                               Overwrite existing blupaw skill files
+  --uninstall                             Remove installed blupaw skill files and project instructions
   --help                                  Show this help message
 
 Repository:
@@ -63,6 +65,12 @@ while [[ $# -gt 0 ]]; do
       ;;
     --upgrade)
       UPGRADE=true
+      shift
+      ;;
+    --uninstall)
+      UNINSTALL=true
+      shift
+      ;;
       shift
       ;;
     --help|-h)
@@ -160,6 +168,34 @@ install_to_target() {
     echo "  [ok] $dest_file"
   done
 }
+
+if [[ "$UNINSTALL" == true ]]; then
+  while IFS= read -r target; do
+    if [[ -n "$target" && -d "$target" ]]; then
+      if [[ "$DRY_RUN" == true ]]; then
+        echo "  [dry-run] remove $target"
+      else
+        rm -rf "$target"
+        echo "  [ok] removed $target"
+      fi
+    fi
+  done < <(get_targets)
+
+  if [[ "$SCOPE" == "project" ]]; then
+    for f in "AGENTS.md" "CLAUDE.md"; do
+      if [[ -f "$f" ]] && grep -qF "<!-- blupaw:start -->" "$f"; then
+        if [[ "$DRY_RUN" == true ]]; then
+          echo "  [dry-run] remove blupaw block from $f"
+        else
+          python3 -c "import pathlib, re; p=pathlib.Path('$f'); t=p.read_text(encoding='utf-8'); t=re.sub(r'\r?\n?<!-- blupaw:start -->.*?<!-- blupaw:end -->\r?\n?', '\n', t, flags=re.S).strip(); p.unlink() if not t else p.write_text(t+'\n', encoding='utf-8')" 2>/dev/null || (sed -i.bak '/<!-- blupaw:start -->/,/<!-- blupaw:end -->/d' "$f" && rm -f "${f}.bak")
+          echo "  [ok] removed blupaw block from $f"
+        fi
+      fi
+    done
+  fi
+  echo "Done ($REPO_URL)."
+  exit 0
+fi
 
 while IFS= read -r target; do
   [[ -n "$target" ]] && install_to_target "$target"

@@ -8,6 +8,7 @@ param(
 
     [switch]$DryRun,
     [switch]$Upgrade,
+    [switch]$Uninstall,
     [switch]$Help
 )
 
@@ -21,14 +22,15 @@ if ($Help) {
 blupaw installer (Windows PowerShell)
 
 Usage:
-  install.ps1 [-Scope <project|global>] [-Agent <all|codex|claude|antigravity|cursor|opencode|copilot|agents>] [-DryRun] [-Upgrade] [-Help]
+  install.ps1 [-Scope <project|global>] [-Agent <all|codex|claude|antigravity|cursor|opencode|copilot|agents>] [-DryRun] [-Upgrade] [-Uninstall] [-Help]
 
 Options:
-  -Scope    Install into current project or user home (default: global)
-  -Agent    Target AI agent directory (default: all)
-  -DryRun   Show planned actions without writing files
-  -Upgrade  Overwrite existing blupaw skill files
-  -Help     Show this help message
+  -Scope      Install into current project or user home (default: global)
+  -Agent      Target AI agent directory (default: all)
+  -DryRun     Show planned actions without writing files
+  -Upgrade    Overwrite existing blupaw skill files
+  -Uninstall  Remove installed blupaw skill files and project instructions
+  -Help       Show this help message
 
 Repository:
   $RepoUrl
@@ -71,6 +73,41 @@ if ($Scope -eq "project") {
     if ($Agent -eq "all" -or $Agent -eq "opencode") { $Targets += (Join-Path $HomeDir ".config\opencode\skills\blupaw") }
     if ($Agent -eq "all" -or $Agent -eq "copilot") { $Targets += (Join-Path $HomeDir ".copilot\skills\blupaw") }
     if ($Agent -eq "all" -or $Agent -eq "agents") { $Targets += (Join-Path $HomeDir ".agents\skills\blupaw") }
+}
+
+if ($Uninstall) {
+    foreach ($TargetDir in $Targets) {
+        if (Test-Path $TargetDir) {
+            if ($DryRun) {
+                Write-Output "  [dry-run] remove $TargetDir"
+            } else {
+                Remove-Item -Path $TargetDir -Recurse -Force
+                Write-Output "  [ok] removed $TargetDir"
+            }
+        }
+    }
+    if ($Scope -eq "project") {
+        $MarkerStart = "<!-- blupaw:start -->"
+        $MarkerEnd   = "<!-- blupaw:end -->"
+        $Pattern = "(?s)\r?\n?$([regex]::Escape($MarkerStart)).*?$([regex]::Escape($MarkerEnd))\r?\n?"
+        foreach ($Instr in @("AGENTS.md", "CLAUDE.md")) {
+            if ((Test-Path $Instr) -and ((Get-Content -Raw $Instr) -match [regex]::Escape($MarkerStart))) {
+                if ($DryRun) {
+                    Write-Output "  [dry-run] remove blupaw block from $Instr"
+                } else {
+                    $Cleaned = [regex]::Replace((Get-Content -Raw $Instr), $Pattern, "`n").Trim()
+                    if ([string]::IsNullOrWhiteSpace($Cleaned)) {
+                        Remove-Item -Path $Instr -Force
+                    } else {
+                        Set-Content -Path $Instr -Value $Cleaned -Encoding UTF8
+                    }
+                    Write-Output "  [ok] removed blupaw block from $Instr"
+                }
+            }
+        }
+    }
+    Write-Output "Done ($RepoUrl)."
+    exit 0
 }
 
 foreach ($TargetDir in $Targets) {

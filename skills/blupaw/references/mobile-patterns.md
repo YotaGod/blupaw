@@ -81,7 +81,7 @@ adb devices          # Android
 xcrun simctl list    # macOS iOS Simulator
 
 # Run all flows with debug screenshots on failure
-maestro test .maestro/ --debug-output .maestro/debug
+maestro test .maestro/ --debug-output blu-result/blupaw/artifacts/
 ```
 
 ---
