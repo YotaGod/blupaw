@@ -3,7 +3,7 @@ param(
     [ValidateSet("project", "global")]
     [string]$Scope = "global",
 
-    [ValidateSet("all", "codex", "claude", "antigravity")]
+    [ValidateSet("all", "codex", "claude", "antigravity", "cursor", "opencode", "copilot", "agents")]
     [string]$Agent = "all",
 
     [switch]$DryRun,
@@ -21,7 +21,7 @@ if ($Help) {
 blupaw installer (Windows PowerShell)
 
 Usage:
-  install.ps1 [-Scope <project|global>] [-Agent <all|codex|claude|antigravity>] [-DryRun] [-Upgrade] [-Help]
+  install.ps1 [-Scope <project|global>] [-Agent <all|codex|claude|antigravity|cursor|opencode|copilot|agents>] [-DryRun] [-Upgrade] [-Help]
 
 Options:
   -Scope    Install into current project or user home (default: global)
@@ -58,11 +58,19 @@ if ($Scope -eq "project") {
     if ($Agent -eq "all" -or $Agent -eq "codex") { $Targets += ".codex\skills\blupaw" }
     if ($Agent -eq "all" -or $Agent -eq "claude") { $Targets += ".claude\skills\blupaw" }
     if ($Agent -eq "all" -or $Agent -eq "antigravity") { $Targets += ".agent\skills\blupaw" }
+    if ($Agent -eq "all" -or $Agent -eq "cursor") { $Targets += ".cursor\skills\blupaw" }
+    if ($Agent -eq "all" -or $Agent -eq "opencode") { $Targets += ".opencode\skills\blupaw" }
+    if ($Agent -eq "all" -or $Agent -eq "copilot") { $Targets += ".github\skills\blupaw" }
+    if ($Agent -eq "all" -or $Agent -eq "agents") { $Targets += ".agents\skills\blupaw" }
 } else {
     $HomeDir = $env:USERPROFILE
     if ($Agent -eq "all" -or $Agent -eq "codex") { $Targets += (Join-Path $HomeDir ".codex\skills\blupaw") }
     if ($Agent -eq "all" -or $Agent -eq "claude") { $Targets += (Join-Path $HomeDir ".claude\skills\blupaw") }
     if ($Agent -eq "all" -or $Agent -eq "antigravity") { $Targets += (Join-Path $HomeDir ".gemini\antigravity\skills\blupaw") }
+    if ($Agent -eq "all" -or $Agent -eq "cursor") { $Targets += (Join-Path $HomeDir ".cursor\skills\blupaw") }
+    if ($Agent -eq "all" -or $Agent -eq "opencode") { $Targets += (Join-Path $HomeDir ".config\opencode\skills\blupaw") }
+    if ($Agent -eq "all" -or $Agent -eq "copilot") { $Targets += (Join-Path $HomeDir ".copilot\skills\blupaw") }
+    if ($Agent -eq "all" -or $Agent -eq "agents") { $Targets += (Join-Path $HomeDir ".agents\skills\blupaw") }
 }
 
 foreach ($TargetDir in $Targets) {

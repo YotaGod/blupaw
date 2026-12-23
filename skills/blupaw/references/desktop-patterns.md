@@ -183,7 +183,7 @@ QT_QPA_PLATFORM=offscreen pytest -v
 
 ## 4. General Native Desktop (Fallback) via `pywinauto`
 
-When testing **Tkinter**, **CustomTkinter**, **Win32/WPF**, or packaged Windows executables where Playwright and `pytest-qt` do not apply, use **`pywinauto`** with the Windows UI Automation (`uia`) backend.
+When testing **Tkinter**, **CustomTkinter**, **.NET (WPF / WinUI / Avalonia)**, **Flutter Windows Desktop**, or packaged Windows executables where Playwright and `pytest-qt` do not apply, use **`pywinauto`** with the Windows UI Automation (`uia`) backend (`auto_id` maps to XAML `x:Name` / `AutomationProperties.AutomationId` or Flutter `Semantics`).
 
 ### A. Launch, Verified Control Lookup & Cleanup
 Verify window titles, `auto_id`, or button text directly from the Python/UI source before writing selectors:

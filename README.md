@@ -8,13 +8,49 @@
 
 ---
 
+## Visual Overview
+
+![blupaw Multi-Platform UI Testing Ecosystem](docs/blupaw-overview.jpg)
+
+```mermaid
+flowchart LR
+  subgraph Agents["AI Coding Tools & IDEs"]
+    A1["Codex / Claude / Antigravity"]
+    A2["Cursor / OpenCode / Copilot"]
+    A3[".agents (Open Standard)"]
+  end
+
+  subgraph Core["blupaw Lazy-Reference Lifecycle"]
+    S1["1. Platform & Route Discovery"]
+    S2["2. Load 1 Platform Reference"]
+    S3["3. Exhaustive Tests (Pos + Neg + Edge)"]
+    S4["4. Live Verbose Run & Report"]
+    S1 --> S2 --> S3 --> S4
+  end
+
+  subgraph Targets["Languages, Stacks & Engines"]
+    W["Web: JS/TS, Python, PHP, Ruby, Go, .NET, Java -> Playwright"]
+    D["Desktop: Electron, Tauri, PySide6/PyQt6, Flutter/.NET/Tkinter -> Playwright / pytest-qt / pywinauto"]
+    M["Mobile: Android, iOS, RN/Expo, Flutter, Capacitor -> Maestro / Appium / adb"]
+  end
+
+  Out["blu-result/blupaw/reports/run test (X).md + artifacts/"]
+
+  Agents --> S1
+  S2 --> Targets
+  Targets --> S4
+  S4 --> Out
+```
+
+---
+
 ## Supported Platforms & Engines
 
 | Platform | Target Frameworks | Default Test Engine | Reference Loaded |
 |---|---|---|---|
-| **Web & Mobile Web** | Next.js, React Router, Vue/Nuxt, SvelteKit, Static HTML | Playwright (`npx playwright test`) | `references/web-patterns.md` |
-| **Desktop** | Electron, Tauri, PySide6 / PyQt6, Tkinter / Native Windows | Playwright (`_electron` / CDP), `pytest-qt`, `pywinauto` | `references/desktop-patterns.md` |
-| **Mobile** | Android, iOS, React Native / Expo, Flutter | Maestro YAML (Appium & `adb` fallback) | `references/mobile-patterns.md` |
+| **Web & Mobile Web** | Any language/stack serving HTTP UI: JS/TS (Next.js, React, Vue, Nuxt, SvelteKit, HTML), Python (Django, Flask, FastAPI, Streamlit, Gradio), PHP (Laravel), Ruby (Rails), Go, .NET, Java | Playwright (`npx playwright test --reporter=list`) or Playwright Python (`pytest -v`) | `references/web-patterns.md` |
+| **Desktop** | Electron, Tauri, PySide6 / PyQt6, Flutter Desktop, .NET (WPF/WinUI/Avalonia), Tkinter / Native Windows | Playwright (`_electron` / CDP), `pytest-qt` (`pytest -v`), `pywinauto` | `references/desktop-patterns.md` |
+| **Mobile & Hybrid** | Android, iOS, React Native / Expo, Flutter, Capacitor / Ionic | Maestro YAML (Appium & `adb` fallback) | `references/mobile-patterns.md` |
 
 ---
 
@@ -67,7 +103,7 @@ Or locally from a cloned repository:
 | Bash (`install.sh`) | PowerShell (`install.ps1`) | Description |
 |---|---|---|
 | `--scope <project\|global>` | `-Scope <project\|global>` | Install into the current repository or user home (default: `global`) |
-| `--agent <all\|codex\|claude\|antigravity>` | `-Agent <all\|codex\|claude\|antigravity>` | Target agent directory (default: `all`) |
+| `--agent <all\|codex\|claude\|antigravity\|cursor\|opencode\|copilot\|agents>` | `-Agent <all\|codex\|claude\|antigravity\|cursor\|opencode\|copilot\|agents>` | Target agent directory (default: `all`) |
 | `--dry-run` | `-DryRun` | Preview planned writes without modifying files |
 | `--upgrade` | `-Upgrade` | Overwrite existing `blupaw` skill files |
 | `--help` | `-Help` | Show installer usage |
@@ -76,6 +112,10 @@ Or locally from a cloned repository:
 - `codex` (`.codex/skills/blupaw` or `~/.codex/skills/blupaw`)
 - `claude` (`.claude/skills/blupaw` or `~/.claude/skills/blupaw`)
 - `antigravity` (`.agent/skills/blupaw` or `~/.gemini/antigravity/skills/blupaw`)
+- `cursor` (`.cursor/skills/blupaw` or `~/.cursor/skills/blupaw`)
+- `opencode` (`.opencode/skills/blupaw` or `~/.config/opencode/skills/blupaw`)
+- `copilot` (`.github/skills/blupaw` or `~/.copilot/skills/blupaw`)
+- `agents` (`.agents/skills/blupaw` or `~/.agents/skills/blupaw` — Agent Skills Open Standard)
 - `all` (installs to all supported agent directories)
 
 ---
@@ -84,6 +124,8 @@ Or locally from a cloned repository:
 
 ```text
 blupaw/
+├── docs/
+│   └── blupaw-overview.jpg
 ├── skills/blupaw/
 │   ├── SKILL.md
 │   └── references/

@@ -1,6 +1,6 @@
 ---
 name: blupaw
-description: Generates and runs evidence-based end-to-end UI tests for Web, Desktop (Electron/Tauri/PySide6/PyQt6/Native), and Mobile (Android/iOS) from actual routes, screens, and components. Use when testing UIs, verifying user journeys, or catching regressions after feature changes.
+description: Generates and runs evidence-based end-to-end UI tests for Web (any language/framework), Desktop (Electron/Tauri/PySide6/PyQt6/Native), and Mobile (Android/iOS) from actual routes, screens, and components. Use when testing UIs, verifying user journeys, or catching regressions after feature changes.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -9,7 +9,7 @@ metadata:
 
 # blupaw — Multi-Platform Evidence-Based UI Testing Skill
 
-`blupaw` generates and executes deterministic end-to-end (E2E) UI tests for **Web**, **Desktop (Electron / Tauri / PySide6 / PyQt6 / Native Desktop)**, and **Mobile (Android / iOS / React Native / Flutter)** grounded strictly in verified source code—never guessed routes, invented selectors, or fabricated passes.
+`blupaw` is language-agnostic and generates/executes deterministic end-to-end (E2E) UI tests for **Web (any backend/frontend stack)**, **Desktop (Electron / Tauri / PySide6 / PyQt6 / Flutter Desktop / .NET / Native Desktop)**, and **Mobile (Android / iOS / React Native / Flutter / Capacitor / Ionic)** grounded strictly in verified source code—never guessed routes, invented selectors, or fabricated passes.
 
 ## Coverage Mode: Exhaustive Coverage (Default)
 
@@ -26,18 +26,19 @@ Follow these 4 steps in order. Load **only** the platform reference needed for t
 ### Step 1 — Platform & Context Discovery
 Identify the target platform and real UI surface area before reading test references or writing files:
 1. Check `blu-result/bluarc/codebase-map.md` first (falling back to `.agents/codebase-map.md` if present for backward compatibility) when `bluarc` is available to obtain mapped routes, screens, entry points, and launch scripts.
-2. If neither `blu-result/bluarc/codebase-map.md` nor `.agents/codebase-map.md` is present, inspect project manifests (`package.json`, `src-tauri/tauri.conf.json`, `pubspec.yaml`, `android/`, `ios/`, or `*.html`) and scan routes/screens efficiently:
-   - **Web / Mobile Web:** Next.js, React Router, Vue/Nuxt, SvelteKit, or static HTML/JS.
-   - **Desktop:** Electron (`electron` dependency + main/preload entry), Tauri (`src-tauri/tauri.conf.json` + WebView frontend), **PySide6 / PyQt6 (`pytest-qt`)** (`pyproject.toml`/`requirements.txt` + `QMainWindow`/`QWidget`), or **Native Desktop (`pywinauto`)** (Tkinter / Win32 / WPF).
-   - **Mobile:** React Native / Expo (`react-native` / `expo`), Flutter (`pubspec.yaml` + `lib/`), Native Android (`AndroidManifest.xml`, XML/Compose), or Native iOS (`*.xcodeproj`, SwiftUI/UIKit).
+2. If neither `blu-result/bluarc/codebase-map.md` nor `.agents/codebase-map.md` is present, inspect root manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `composer.json`, `Gemfile`, `go.mod`, `Cargo.toml`, `*.csproj`, `src-tauri/tauri.conf.json`, `pubspec.yaml`, `capacitor.config.*`, `android/`, `ios/`, `*.html`) and scan routes/screens efficiently:
+   - **Web / Mobile Web (Any Language):** JS/TS (Next.js, React, Vue, Nuxt, SvelteKit, Static HTML), Python (Django, Flask, FastAPI, Streamlit, Gradio, NiceGUI), PHP (Laravel), Ruby (Rails), Go (Templ/HTMX), .NET (Blazor/Razor), or Java (Spring/Thymeleaf).
+   - **Desktop:** Electron, Tauri, **PySide6 / PyQt6 (`pytest-qt`)**, Flutter Desktop, .NET Desktop (WPF/WinUI/Avalonia), or **Native Desktop (`pywinauto`)** (Tkinter / Win32).
+   - **Mobile & Hybrid:** React Native / Expo, Flutter, Capacitor / Ionic, Native Android (`AndroidManifest.xml`), or Native iOS (`*.xcodeproj`, SwiftUI/UIKit).
+   - **Unknown / Custom Stack Fallback:** Read the root manifest + entry point to determine whether the app renders an HTTP Web UI, a Desktop window, or a Mobile screen, then map it to the matching engine below.
 3. Check for existing E2E configuration (`playwright.config.*`, `pytest.ini`/`pyproject.toml`, `.maestro/`, `wdio.conf.*`) to follow existing repo conventions.
 4. Build the **Inventory Matrix** of all discovered routes/screens/windows, forms, interactive controls (buttons, links, dropdowns, checkboxes, modals, tabs), and edge cases before moving to test generation.
 
 ### Step 2 — Load ONLY Relevant Platform Reference
 Read `references/discovery-rules.md` and **ONLY ONE** platform pattern file matching the active target (do **not** load unrelated platform references):
-- **Web / Mobile Web** -> read `references/web-patterns.md` (Playwright)
+- **Web / Mobile Web (any language serving HTTP UI)** -> read `references/web-patterns.md` (Playwright TS `npx playwright test --reporter=list` or Playwright Python `pytest -v`)
 - **Desktop (Electron / Tauri / PySide6 / PyQt6 (`pytest-qt`) / Native Desktop (`pywinauto`))** -> read `references/desktop-patterns.md`
-- **Mobile (Android / iOS / React Native / Flutter)** -> read `references/mobile-patterns.md` (Maestro YAML default + Appium / `adb` fallback)
+- **Mobile (Android / iOS / React Native / Flutter / Capacitor)** -> read `references/mobile-patterns.md` (Maestro YAML default + Appium / `adb` fallback; for Capacitor/Ionic WebView UI, pair with `web-patterns.md` only if testing in browser)
 
 *(In a multi-app monorepo, load only the reference for the specific surface requested.)*
 
@@ -60,7 +61,7 @@ Run the generated tests with the appropriate platform engine, persist evidence l
    - **Before saving any output**, check if `blu-result/` exists at the target project root; if not, create `blu-result/` (and `blu-result/blupaw/reports/` and `blu-result/blupaw/artifacts/`).
    - **Before running the runner**, display a concise list of the scenarios about to be executed.
    - **Always run in live verbose output mode** so the user can monitor progress in real time in the terminal:
-     - **Web:** `npx playwright test --reporter=list` (add `--headed` if the user explicitly asks to watch the browser live; copy failure screenshots/traces into `blu-result/blupaw/artifacts/`).
+     - **Web:** `npx playwright test --reporter=list` (Node/TS) or `pytest -v` (Playwright Python; add `--headed` if the user explicitly asks to watch the browser live; copy failure screenshots/traces into `blu-result/blupaw/artifacts/`).
      - **Desktop:** `npx playwright test --reporter=list` (Electron/CDP; `--headed` allowed if requested), `pytest -v` (`PySide6` / `PyQt6` via `pytest-qt`), or `pytest -v` + `pywinauto` (Windows Native Desktop); ensure spawned app processes always terminate cleanly.
      - **Mobile:** `maestro test .maestro/ --debug-output blu-result/blupaw/artifacts/` (or Appium / `adb` fallback when Maestro is unavailable).
 2. **Enforce `.gitignore` Safety (Before or During Artifact Generation):**

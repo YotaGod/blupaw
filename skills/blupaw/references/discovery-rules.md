@@ -13,15 +13,19 @@ Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Ev
 
 | Platform | Detection Signals | Primary Test Engine |
 |---|---|---|
-| **Web / Mobile Web** | `next.config.*`, `vite.config.*`, `nuxt.config.*`, `svelte.config.*`, `*.html` | Playwright (`web-patterns.md`) |
+| **Web / Mobile Web (JS/TS)** | `next.config.*`, `vite.config.*`, `nuxt.config.*`, `svelte.config.*`, `*.html` | Playwright TS (`web-patterns.md`) |
+| **Web (Python)** | `pyproject.toml`/`requirements.txt` with `django`, `flask`, `fastapi`, `streamlit`, `gradio`, `nicegui`, `reflex` | Playwright TS or Playwright Python `pytest` (`web-patterns.md`) |
+| **Web (PHP / Ruby / Go / .NET / Java)** | `composer.json` (`laravel/framework`), `Gemfile` (`rails`), `go.mod`, `*.csproj` (Blazor/Razor), `pom.xml`/`build.gradle` (Spring) | Playwright (`web-patterns.md`) |
 | **Desktop — Electron** | `package.json` has `electron` (or `electron-builder` / `electron-forge`), `BrowserWindow` / `app.whenReady()` | Playwright `_electron.launch()` (`desktop-patterns.md`) |
 | **Desktop — Tauri** | `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` | Playwright CDP / WebView2 (`desktop-patterns.md`) |
 | **Desktop — Python Qt** | `pyproject.toml` / `requirements.txt` has `PySide6` or `PyQt6`, `QMainWindow` / `QDialog` / `.ui` files | `pytest-qt` (`qtbot`) (`desktop-patterns.md`) |
-| **Desktop — Native / Tkinter** | `tkinter` / `customtkinter` imports or native Windows GUI app without Qt/WebView | `pywinauto` UIA (`desktop-patterns.md`) |
+| **Desktop — Native / Tkinter / .NET / Flutter Desktop** | `tkinter`/`customtkinter`, `*.csproj` (WPF/WinUI/Avalonia), or `pubspec.yaml` + `windows/`/`macos/`/`linux/` | `pywinauto` UIA on Windows (`desktop-patterns.md`) |
 | **Mobile — React Native / Expo** | `package.json` has `react-native` or `expo`; `app.json` / `app.config.*` | Maestro YAML / Appium (`mobile-patterns.md`) |
+| **Mobile — Hybrid (Capacitor / Ionic)** | `capacitor.config.*` or `ionic.config.json` | Playwright (`web-patterns.md`) + Maestro (`mobile-patterns.md`) |
 | **Mobile — Flutter** | `pubspec.yaml` + `lib/main.dart` | Maestro YAML / `adb` (`mobile-patterns.md`) |
 | **Mobile — Native Android** | `android/app/build.gradle*` or `AndroidManifest.xml` | Maestro YAML / `adb` / Appium (`mobile-patterns.md`) |
 | **Mobile — Native iOS** | `ios/*.xcodeproj`, `*.xcworkspace`, `Package.swift`, SwiftUI `App` | Maestro YAML / Appium (`mobile-patterns.md`) |
+| **Unknown / Custom Stack** | Any unlisted manifest or entry script | Inspect entry point -> classify as HTTP Web, Desktop Window, or Mobile Screen |
 
 ---
 
@@ -33,6 +37,9 @@ Use this guide during **Step 1 (Platform & Context Discovery)** and **Step 3 (Ev
 - **React Router:** Search `createBrowserRouter`, `<Routes>`, `<Route path="...">`, `Link to="..."`.
 - **Vue / Nuxt:** `src/router/index.{ts,js}` or `pages/**/*.vue`.
 - **Static HTML / Vanilla JS:** `*.html`, `<a href="...">`, `window.location.href`.
+- **Python Web (Django / Flask / FastAPI / Streamlit / Gradio):** Check `urls.py` + `templates/**/*.html`, `@app.route`/`@router.get`, or `st.title` / `st.button` / `gr.Interface` in `app.py` (`streamlit run app.py` / `uvicorn main:app` / `python manage.py runserver`).
+- **PHP Laravel:** Check `routes/web.php`, `resources/views/**/*.blade.php`, Livewire/Inertia components (`php artisan serve`).
+- **Ruby / Go / .NET / Java:** Check `config/routes.rb` + `app/views/**` (Rails), `*.templ` / `http.HandleFunc` (Go), `Pages/**/*.razor` / `Views/**/*.cshtml` (.NET), or `@Controller` + `templates/*.html` (Spring).
 
 ### Desktop Entry Discovery
 - **Electron:** Read `package.json` `"main"` field (e.g. `dist/main.js` or `electron/main.ts`), locate `new BrowserWindow(...)`, `win.loadURL(...)` / `win.loadFile(...)`, and `preload` script (`contextBridge.exposeInMainWorld`).

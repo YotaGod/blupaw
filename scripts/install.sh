@@ -16,8 +16,8 @@ Usage:
   install.sh [options]
 
 Options:
-  --scope <project|global>                Install into current project or user home (default: global)
-  --agent <all|codex|claude|antigravity>  Target AI agent directory (default: all)
+  --scope <project|global>                                              Install into current project or user home (default: global)
+  --agent <all|codex|claude|antigravity|cursor|opencode|copilot|agents> Target AI agent directory (default: all)
   --dry-run                               Show planned actions without writing files
   --upgrade                               Overwrite existing blupaw skill files
   --help                                  Show this help message
@@ -86,9 +86,9 @@ case "$SCOPE" in
 esac
 
 case "$AGENT" in
-  all|codex|claude|antigravity) ;;
+  all|codex|claude|antigravity|cursor|opencode|copilot|agents) ;;
   *)
-    echo "Invalid --agent '$AGENT'. Must be 'all', 'codex', 'claude', or 'antigravity'." >&2
+    echo "Invalid --agent '$AGENT'. Must be 'all', 'codex', 'claude', 'antigravity', 'cursor', 'opencode', 'copilot', or 'agents'." >&2
     exit 1
     ;;
 esac
@@ -116,10 +116,18 @@ get_targets() {
     [[ "$AGENT" == "all" || "$AGENT" == "codex" ]] && targets+=(".codex/skills/blupaw")
     [[ "$AGENT" == "all" || "$AGENT" == "claude" ]] && targets+=(".claude/skills/blupaw")
     [[ "$AGENT" == "all" || "$AGENT" == "antigravity" ]] && targets+=(".agent/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "cursor" ]] && targets+=(".cursor/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "opencode" ]] && targets+=(".opencode/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "copilot" ]] && targets+=(".github/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "agents" ]] && targets+=(".agents/skills/blupaw")
   else
     [[ "$AGENT" == "all" || "$AGENT" == "codex" ]] && targets+=("$HOME/.codex/skills/blupaw")
     [[ "$AGENT" == "all" || "$AGENT" == "claude" ]] && targets+=("$HOME/.claude/skills/blupaw")
     [[ "$AGENT" == "all" || "$AGENT" == "antigravity" ]] && targets+=("$HOME/.gemini/antigravity/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "cursor" ]] && targets+=("$HOME/.cursor/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "opencode" ]] && targets+=("$HOME/.config/opencode/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "copilot" ]] && targets+=("$HOME/.copilot/skills/blupaw")
+    [[ "$AGENT" == "all" || "$AGENT" == "agents" ]] && targets+=("$HOME/.agents/skills/blupaw")
   fi
   printf '%s\n' "${targets[@]}"
 }

@@ -138,3 +138,51 @@ test('redirects unauthenticated visitor away from protected route', async ({ pag
 - Always use auto-retrying web-first assertions (`await expect(...)`), never one-shot `expect(await locator.isVisible()).toBe(true)`.
 - Scope actions on repeated items with `.filter({ hasText: '...' })` rather than `.first()` / `.nth()`.
 - Always run Playwright with live verbose output: `npx playwright test --reporter=list` (add `--headed` if the user asks to watch the browser, or `--trace=on` when debugging failures).
+
+---
+
+## 5. Python Web / Pure-Python Projects (`pytest` + Playwright Python)
+
+When testing **Django**, **Flask**, **FastAPI**, **Streamlit**, **Gradio**, or other Python web apps without Node.js, use `pytest-playwright` (`pytest -v`):
+
+```python
+import subprocess
+import sys
+import urllib.request
+import pytest
+from playwright.sync_api import Page, expect
+
+
+@pytest.fixture(scope="session")
+def app_url():
+    proc = subprocess.Popen([sys.executable, "app.py"])
+    url = "http://127.0.0.1:8000"
+    for _ in range(30):
+        try:
+            with urllib.request.urlopen(url, timeout=0.5):
+                break
+        except OSError:
+            pass
+    try:
+        yield url
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+
+
+def test_login_positive_and_negative(page: Page, app_url: str):
+    page.goto(app_url)
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_role("alert")).to_have_text("Email and password are required.")
+
+    page.get_by_label("Email address").fill("demo@example.com")
+    page.get_by_label("Password").fill("correct-password")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page).to_have_url(f"{app_url}/dashboard")
+```
+
+Run with live verbose output (`--headed` if requested):
+```bash
+pytest -v
+pytest -v --headed
+```
