@@ -40,22 +40,31 @@ Always store failure screenshots, traces, or debug dumps inside `blu-result/blup
 
 ## Daftar Skenario yang Dijalankan
 
-| Nama Test | Scope / Route | Status | Catatan / Bukti |
-|---|---|---|---|
-| `<test-case-1>` | `<route / screen / window>` | Passed | `<verified behavior or assertion summary>` |
-| `<test-case-2>` | `<route / screen / window>` | Failed | `Screenshot: blu-result/blupaw/artifacts/<file>.png` |
-| `<test-case-3>` | `<route / screen / window>` | Blocked | `<exact missing binary / server / emulator error>` |
+| ID | Nama Test | Scope / Route | Status | Severity | Catatan / Bukti |
+|---|---|---|---|---|---|
+| `UI-01` | `<test-case-1>` | `<route / screen / window>` | Passed | — | `<verified behavior or assertion summary>` |
+| `UI-02` | `<test-case-2>` | `<route / screen / window>` | Failed | `High` | `Screenshot: blu-result/blupaw/artifacts/<file>.png` |
+| `UI-03` | `<test-case-3>` | `<route / screen / window>` | Blocked | `Critical` | `<exact missing binary / server / emulator error>` |
 
 ## Detail Kegagalan & Rekomendasi Perbaikan
 *(Remove or write `None — all executed scenarios passed.` when Failed = 0 and Blocked = 0.)*
 
-### 1. `<test-case-name>`
+### 1. `[UI-02]` `<test-case-name>` (`Severity: High`)
 - **Observed Error:** `<exact error message / exit code / stack snippet>`
 - **Artifact:** `blu-result/blupaw/artifacts/<screenshot-or-trace-file>`
 - **Root Cause & Fix Recommendation:** `<concrete cause and actionable fix in app or selector>`
 ```
 
 ---
+
+## Severity Guide
+
+| Severity | Criteria |
+|---|---|
+| `Critical` | Auth/access-control bypass, data loss/crash, or blocker preventing core app launch |
+| `High` | Broken primary user journey, broken form submission, or core feature failure |
+| `Medium` | Validation edge-case gap, non-blocking state bug, or degraded secondary flow |
+| `Low` | Minor UI alignment, copy, or cosmetic issue |
 
 ## Reporting Rules
 

@@ -54,6 +54,7 @@ Inspect every target page, screen, component, and handler involved in the user j
    - **Negative & Boundaries:** Empty required fields, invalid formats, min/max character or numeric boundary inputs, authentication failures, API/network errors (`4xx`/`5xx`), and unauthenticated access (auth guard).
    - **UI States:** Loading states, empty states, and confirmation/dismissal dialogs.
 4. Keep tests deterministic: avoid hard-coded sleeps (`waitForTimeout` / arbitrary delays) and isolate test state between cases.
+5. **Lightweight Page Object Model (POM) for Medium/Large Web Apps (> 3 Pages):** When testing web applications with more than 3 pages/routes, separate verified page selectors and reusable actions into `tests/pages/` (following `references/web-patterns.md`) so `*.spec.ts` files stay clean and maintainable. For small apps (≤ 3 pages), keep selectors directly in `*.spec.ts`.
 
 ### Step 4 — Execution & Honest Reporting
 Run the generated tests with the appropriate platform engine, persist evidence locally under `blu-result/blupaw/`, and keep Git clean:
@@ -79,6 +80,7 @@ Run the generated tests with the appropriate platform engine, persist evidence l
 
 - **Lazy reference discipline:** Read only `discovery-rules.md` + the single matching platform reference (`web-patterns.md`, `desktop-patterns.md`, or `mobile-patterns.md`) during Step 2, and `report-template.md` during Step 4.
 - **Gitignore safety:** Always verify `blu-result/` is present in the target repository's `.gitignore` (append safely without overwriting) before leaving `blu-result/blupaw/` artifacts on disk.
+- **Optional CI/CD Integration (On Request Only):** If the user explicitly asks for CI/CD integration, load `references/ci-workflow-template.yml` and generate a GitHub Actions workflow (e.g., `.github/workflows/blupaw-e2e.yml`) to run `blupaw` tests on `push` and `pull_request`. Never create CI workflow files unless requested.
 - **Exhaustive coverage by default:** Never stop at 3–5 sample tests unless `smoke` mode was explicitly requested; every Inventory Matrix item requires positive, negative, and edge-case coverage.
 - **No invented selectors:** Every locator, `testID`, `resource-id`, or accessible name MUST trace to a source file read in Step 3.
 - **No fabricated passes:** NEVER report simulated, mocked-up, or unexecuted test runs as passing.

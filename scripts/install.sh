@@ -116,6 +116,7 @@ FILES=(
   "references/desktop-patterns.md"
   "references/mobile-patterns.md"
   "references/report-template.md"
+  "references/ci-workflow-template.yml"
 )
 
 get_targets() {

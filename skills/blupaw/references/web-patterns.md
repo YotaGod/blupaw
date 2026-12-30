@@ -186,3 +186,46 @@ Run with live verbose output (`--headed` if requested):
 pytest -v
 pytest -v --headed
 ```
+
+---
+
+## 6. Lightweight Page Object Model (POM) for Medium/Large Apps (> 3 Pages)
+
+When the target web application has **more than 3 pages/routes**, separate verified page locators and reusable page actions into `tests/pages/` so `*.spec.ts` files remain concise, readable, and easy to maintain:
+
+```text
+tests/
+├── pages/
+│   ├── LoginPage.ts
+│   └── TasksPage.ts
+└── e2e/
+    ├── auth.spec.ts
+    └── tasks.spec.ts
+```
+
+Example (`tests/pages/LoginPage.ts`):
+```ts
+import type { Page } from '@playwright/test';
+
+export class LoginPage {
+  constructor(private readonly page: Page) {}
+
+  readonly emailInput = () => this.page.getByLabel('Email address');
+  readonly passwordInput = () => this.page.getByLabel('Password');
+  readonly submitButton = () => this.page.getByRole('button', { name: 'Sign in' });
+  readonly errorAlert = () => this.page.getByRole('alert');
+
+  async goto() {
+    await this.page.goto('/');
+  }
+
+  async signIn(email: string, password: string) {
+    await this.emailInput().fill(email);
+    await this.passwordInput().fill(password);
+    await this.submitButton().click();
+  }
+}
+```
+
+- Keep POMs lightweight: expose only verified locators and thin action methods—never hide assertions inside page objects.
+- For small apps (≤ 3 pages), keep locators directly inside `*.spec.ts` without extra abstraction.
